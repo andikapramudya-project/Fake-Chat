@@ -1,9 +1,12 @@
 <div align="center">
 
+<img src="public/icon.svg" alt="Ikon Fake Chat" width="128" height="128">
+
 # Fake Chat
 
 **Generator mockup percakapan bergaya aplikasi chat untuk cerita fiksi, desain, dan pembelajaran.**
-Susun percakapan dua arah, atur status bar ponsel, lalu simpan sebagai gambar PNG atau video.
+
+Susun percakapan dua arah, atur status bar ponsel, lalu simpan sebagai gambar PNG atau video.<br>
 Semua proses berjalan di browser, tanpa akun dan tanpa server.
 
 [![Demo live](https://img.shields.io/badge/demo-GitHub%20Pages-25d366?logo=github)](https://andikapramudya-project.github.io/Fake-Chat/)
@@ -14,13 +17,26 @@ Semua proses berjalan di browser, tanpa akun dan tanpa server.
 ![Node 22.12+](https://img.shields.io/badge/Node.js-22.12%2B-339933?logo=nodedotjs&logoColor=white)
 
 [**Buka demo**](https://andikapramudya-project.github.io/Fake-Chat/) ·
+[Cara penggunaan](#cara-penggunaan) ·
 [Laporkan masalah](https://github.com/andikapramudya-project/Fake-Chat/issues) ·
 [Catatan asal-usul](NOTICE.md)
 
 </div>
 
+---
+
+## Sekilas
+
+| | |
+| --- | --- |
+| **Pesan lengkap** | Teks, foto, pesan suara dengan transkripsi, kartu panggilan, pesan diteruskan, dan pesan yang dihapus. |
+| **Ponsel yang meyakinkan** | Status bar **Pixel 8 Pro** atau **Poco X7 5G** dengan jam, baterai, jaringan, dan sinyal yang bisa diatur. |
+| **Ekspor langsung** | Screenshot PNG atau video 30 fps dengan suara pesan, tanpa kontrol editor. |
+| **Privat** | Berjalan di browser. Tidak ada akun, database, atau analitik. |
+
 ## Daftar isi
 
+- [Sekilas](#sekilas)
 - [Tampilan](#tampilan)
 - [Fitur](#fitur)
 - [Mulai cepat](#mulai-cepat)
@@ -42,12 +58,12 @@ Semua contoh di bawah memakai nama dan percakapan fiktif.
     <th>Ponsel · gaya Poco X7 5G</th>
   </tr>
   <tr>
-    <td align="center"><img src="docs/preview/pixel8pro.jpg" alt="Tampilan ponsel gaya Pixel 8 Pro dengan panggilan tak terjawab, pesan teks, dan pesan suara" width="300"></td>
-    <td align="center"><img src="docs/preview/pocox7.jpg" alt="Tampilan ponsel gaya Poco X7 5G dengan baterai mengisi, jaringan 5G, label Diteruskan, dan kartu panggilan video" width="300"></td>
+    <td align="center"><img src="docs/preview/pixel8pro.jpg" alt="Tampilan ponsel gaya Pixel 8 Pro dengan panggilan tak terjawab, pesan dihapus, dan pesan suara diteruskan dengan transkripsi" width="300"></td>
+    <td align="center"><img src="docs/preview/pocox7.jpg" alt="Tampilan ponsel gaya Poco X7 5G dengan baterai mengisi, jaringan 5G, foto belum diunduh, dan kartu panggilan video" width="300"></td>
   </tr>
   <tr>
-    <td>Panggilan tak terjawab, pesan multiline, dan pesan suara 0:24.</td>
-    <td>Baterai mengisi 82%, sinyal 5G, label <i>Diteruskan</i>, dan panggilan video.</td>
+    <td>Panggilan tak terjawab, pesan yang dihapus, serta pesan suara diteruskan dengan transkripsi.</td>
+    <td>Baterai mengisi 82%, sinyal 5G, foto diteruskan yang belum diunduh, dan panggilan video.</td>
   </tr>
 </table>
 
@@ -60,18 +76,19 @@ sehingga hasil ekspor tetap berproporsi ponsel.
 
 ## Fitur
 
-**Percakapan**
+**Pesan**
 - Percakapan dua arah dengan pemilih pengirim **You / Them**.
-- Pesan teks multiline, foto dengan caption (pilih file, paste, atau drag-and-drop).
-- Simulasi rekaman dan pesan suara You/Them, tanpa mikrofon dan tanpa audio asli.
-- Kartu riwayat panggilan suara dan video: masuk/keluar, terjawab, tidak terjawab, dibatalkan.
+- Teks multiline dan foto dengan caption (pilih file, paste, atau drag-and-drop).
+- Foto tampil **tanpa bingkai** seperti WhatsApp terbaru, dan bisa ditampilkan **belum diunduh** (buram dengan label ukuran file).
 - Label **Diteruskan** pada teks, foto, dan pesan suara, plus tombol terusan di samping foto.
-- Pemisah tanggal ("Hari ini", "Kemarin", nama hari, atau tanggal lengkap) yang bisa ditambah di tengah chat.
-- Tekan-tahan atau klik kanan pesan untuk mengubah jamnya. Urutan waktu tetap dijaga.
-- Hapus pesan, foto, pesan suara, riwayat panggilan, atau pemisah tanggal lewat tekan-tahan.
-- **Hapus untuk semua orang**: menyisakan *Pesan ini dihapus* (penerima) atau *Anda menghapus pesan ini* (pengirim).
-- Transkripsi pesan suara di bawah gelombang suara.
-- Foto dan pesan suara bisa tampil **belum diunduh** (foto buram dengan ukuran file, ikon unduh pada pesan suara). Foto tampil tanpa bingkai seperti WhatsApp terbaru.
+- **Hapus untuk semua orang**: menyisakan *Pesan ini dihapus* (penerima) atau *Anda menghapus pesan ini* (pengirim), dan bisa dikembalikan.
+- Tekan-tahan atau klik kanan untuk mengubah jam, menghapus, atau mengatur opsi pesan. Urutan waktu tetap dijaga.
+
+**Pesan suara dan panggilan**
+- Simulasi rekaman dan pesan suara You/Them, tanpa mikrofon dan tanpa audio asli.
+- **Transkripsi** di bawah gelombang suara, lingkaran mikrofon oranye untuk pesan diteruskan, dan tampilan belum diunduh.
+- Kartu riwayat panggilan suara dan video: masuk/keluar, terjawab, tidak terjawab, dibatalkan.
+- Pemisah tanggal ("Hari ini", "Kemarin", nama hari, atau tanggal lengkap) yang bisa ditambah, diubah, dan dihapus.
 
 **Kontak dan header**
 - Nama, status, dan foto profil dapat diubah; status bisa disembunyikan.
@@ -111,28 +128,50 @@ Buka alamat yang ditampilkan Vite, biasanya `http://localhost:3000`.
 
 ## Cara penggunaan
 
+**Pesan dan kontak**
+
 | Kebutuhan | Langkah |
 | --- | --- |
 | Mengirim teks | Ketik lalu tekan **Enter** atau tombol kirim. **Shift + Enter** untuk baris baru. |
 | Mengganti pengirim | Klik pemilih **You / Them** sebelum mengirim. |
+| Memindahkan pesan | Klik dua kali pada gelembung pesan. |
 | Mengubah kontak | Klik nama atau status di header. Klik foto untuk memilih warna avatar atau mengunggah foto. |
 | Menyembunyikan status kontak | Menu **⋮ → Show contact status**. |
+| Header telepon saja | Menu **⋮ → Phone icon only (▾)**. Ikon telepon menambah telepon suara, ▾ menambah panggilan video. |
+
+**Opsi pesan** (tekan-tahan atau klik kanan pesan)
+
+| Kebutuhan | Langkah |
+| --- | --- |
+| Mengubah jam pesan | Isi jam dan menit, lalu **Save**. Jam dibatasi antara pesan sebelum dan sesudahnya. |
+| Pesan terusan | Centang **Forwarded (Diteruskan)**. Untuk foto, bisa ditambah **Forward button beside the photo**. |
+| Menghapus | **Delete** menghilangkan item dari chat. **Delete for everyone** menyisakan teks "pesan dihapus"; **Restore message** mengembalikannya. |
+| Foto/pesan suara belum diunduh | Centang **Not downloaded yet**. Ukuran file foto bisa diisi di **Download size**. |
+| Transkripsi pesan suara | Isi **Transcript**, lalu **Save**. Kosongkan untuk menyembunyikannya. |
+
+**Foto, suara, panggilan, dan tanggal**
+
+| Kebutuhan | Langkah |
+| --- | --- |
+| Mengirim foto | Klik lampiran/kamera, paste foto, atau seret file ke chat. Teks di input menjadi caption. |
+| Pesan suara | Dengan kotak pesan kosong, klik mikrofon hijau, atur pengirim dan durasi, lalu **Start simulation**. |
+| Menambah panggilan | Klik ikon telepon atau video di header, isi arah, hasil, durasi, dan waktu, lalu **Add call**. Klik kartu untuk mengedit atau menghapus. |
+| Mengubah tanggal | Klik atau tekan-tahan label tanggal ("Hari ini") di atas chat. **Delete divider** menghapusnya. |
+| Menambah pemisah tanggal | Menu **⋮ → Add date divider**, atau **Add date above** di dialog opsi pesan. |
+
+**Status bar ponsel**
+
+| Kebutuhan | Langkah |
+| --- | --- |
+| Memilih gaya ponsel | Menu **⋮ → Pixel 8 Pro** atau **Poco X7 5G**. |
 | Mengubah jam status bar | Klik jam, isi jam (00–23) dan menit (00–59), lalu **Save clock**. |
 | Mengubah baterai | Klik ikon baterai, isi 0–100, pilih **Normal**, **Charging**, atau **Low (red)**, lalu **Save battery**. |
 | Mengubah jaringan | Klik ikon sinyal, pilih **Wi-Fi**, **LTE**, atau **5G** dan jumlah batang, lalu **Save network**. |
-| Memilih gaya ponsel | Menu **⋮ → Pixel 8 Pro** atau **Poco X7 5G**. |
-| Header telepon saja | Menu **⋮ → Phone icon only (▾)**. Ikon telepon menambah telepon suara, ▾ menambah panggilan video. |
-| Menambah panggilan | Klik ikon telepon atau video di header, isi arah, hasil, durasi, dan waktu, lalu **Add call**. Klik kartu untuk mengedit atau menghapus. |
-| Pesan suara | Dengan kotak pesan kosong, klik mikrofon hijau, atur pengirim dan durasi, lalu **Start simulation**. |
-| Mengirim foto | Klik lampiran/kamera, paste foto, atau seret file ke chat. Teks di input menjadi caption. |
-| Mengubah jam pesan | Tekan-tahan (atau klik kanan) pesan. Jam dibatasi antara pesan sebelum dan sesudahnya. |
-| Pesan terusan | Tekan-tahan pesan, centang **Forwarded (Diteruskan)**. Untuk foto, bisa ditambah **Forward button beside the photo**. |
-| Menghapus | Tekan-tahan item, lalu **Delete** (hilang dari chat) atau **Delete for everyone** (menyisakan teks "pesan dihapus"). **Restore message** mengembalikannya. |
-| Transkripsi pesan suara | Tekan-tahan pesan suara, isi **Transcript**, lalu **Save**. |
-| Foto/pesan suara belum diunduh | Tekan-tahan, centang **Not downloaded yet**. Ukuran file foto bisa diisi di **Download size**. |
-| Mengubah tanggal | Klik atau tekan-tahan label tanggal ("Hari ini") di atas chat. **Delete divider** menghapusnya. |
-| Menambah pemisah tanggal | Menu **⋮ → Add date divider**, atau **Add date above** di dialog jam pesan. |
-| Memindahkan pesan | Klik dua kali pada gelembung pesan. |
+
+**Ekspor dan lainnya**
+
+| Kebutuhan | Langkah |
+| --- | --- |
 | Menyimpan gambar | Menu **⋮ → Take screenshot**. |
 | Menyimpan video | Menu **⋮ → Save video**. Biarkan tab terbuka hingga selesai. |
 | Memutar ulang | Menu **⋮ → Replay chat**. |
@@ -191,7 +230,7 @@ Untuk hosting lain, cukup unggah isi `build/`.
 ```text
 .github/workflows/   Pemeriksaan dan deployment GitHub Pages
 docs/preview/        Gambar preview untuk README (data fiktif)
-public/              Manifest dan aset statis
+public/              Ikon aplikasi (icon.svg, favicon, logo), manifest, dan aset statis
 src/
   App.jsx            State, layout, dan penguncian editor
   config.js          Identitas pengelola dan repository

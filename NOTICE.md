@@ -31,7 +31,11 @@ Tidak ada lisensi baru yang diterapkan pada seluruh kode awal.
   titik tiga dan kirim; pertahankan atribusinya. Ikon header, composer, perekaman, dan
   status bar digambar ulang sebagai SVG lokal untuk proyek ini dengan mencocokkan bentuk
   pada screenshot referensi; screenshot referensi tidak disimpan di repository.
-- `src/images/whatsappLight.jpg`, `src/messageSend.mp3`, ikon di `public/`, dan
+- Ikon aplikasi (`public/icon.svg`, `favicon.ico`, `logo192.png`, `logo512.png`,
+  `apple-touch-icon.png`) dibuat baru untuk proyek ini sebagai SVG. Gagang telepon di dalamnya
+  berasal dari Material Icons (Apache-2.0); bentuk lainnya digambar sendiri. Ikon ini bukan
+  logo resmi aplikasi chat mana pun dan proyek tidak berafiliasi dengan WhatsApp atau Meta.
+- `src/images/whatsappLight.jpg`, `src/messageSend.mp3`, dan
   `docs/chat.png` serta `docs/guide.png` adalah aset bawaan folder awal. Pencipta dan izin
   redistribusinya belum terverifikasi. Jangan menyatakannya sebagai karya asli Andika Pramudya.
 - `docs/preview/` berisi screenshot aplikasi ini dengan data fiktif untuk README. Gambar
