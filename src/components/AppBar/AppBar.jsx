@@ -81,7 +81,7 @@ const AppBar = () => {
               className="headerBtn callComboCaret"
               onClick={() => openDialog({ kind: "call", media: "video" })}
               aria-label="Add video call"
-              title="Add a video call (Panggilan video) to the chat"
+              title="Add a video call (Telepon video) to the chat"
             >
               <DropdownIcon className="appBarCaret" />
             </button>
@@ -92,7 +92,7 @@ const AppBar = () => {
               className="headerBtn"
               onClick={() => openDialog({ kind: "call", media: "video" })}
               aria-label="Add video call"
-              title="Add a video call (Panggilan video) to the chat"
+              title="Add a video call (Telepon video) to the chat"
             >
               <VideoIcon className="appBarIcons" />
             </button>

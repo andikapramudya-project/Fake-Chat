@@ -66,6 +66,21 @@
   font-variant-numeric: tabular-nums;
 }
 
+.field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.1vh 1.2vh;
+  border-radius: 1vh;
+  border: 1px solid rgba(141, 149, 152, 0.35);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--wa-text);
+  font: inherit;
+  font-size: 1.7vh;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.field textarea:focus,
 .field input:focus {
   outline: 2px solid var(--wa-green);
   outline-offset: -1px;
@@ -191,6 +206,41 @@
 
 .dialogActions button:focus-visible,
 .segmented button:focus-visible {
+  outline: 2px solid var(--wa-text);
+  outline-offset: 2px;
+}
+
+/* Delete actions inside the hold menu: separate from Save/Cancel. */
+.deleteRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8vh;
+  margin-top: 1.2vh;
+  padding-top: 1.2vh;
+  border-top: 1px solid rgba(141, 149, 152, 0.25);
+}
+
+.deleteRow button {
+  padding: 0.9vh 1.6vh;
+  border-radius: 2.2vh;
+  border: 1px solid rgba(141, 149, 152, 0.35);
+  background: none;
+  color: var(--wa-text);
+  font-size: 1.55vh;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.deleteRow .danger {
+  color: #ff8a96;
+  border-color: rgba(255, 138, 150, 0.45);
+}
+
+.deleteRow button:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.deleteRow button:focus-visible {
   outline: 2px solid var(--wa-text);
   outline-offset: 2px;
 }

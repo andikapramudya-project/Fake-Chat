@@ -17,21 +17,22 @@ import "./index.css";
  */
 
 // Unlit bars stay visible but dimmed, like Android (reference: 3 of 4 bars).
+// Reference: four fully rounded bars, as tall as the "LTE" letters.
 const PixelSignal = ({ bars = 4 }) => (
-  <svg className="sbSignal" viewBox="0 0 18 16" aria-hidden="true" data-bars={bars}>
+  <svg className="sbSignal" viewBox="0 0 20 15" aria-hidden="true" data-bars={bars}>
     {[
-      [0.6, 10.4],
-      [5.2, 7.2],
-      [9.8, 4],
-      [14.4, 0.8],
+      [0, 8.4],
+      [5.7, 5.6],
+      [11.4, 2.8],
+      [17.1, 0],
     ].map(([x, y], i) => (
       <rect
         key={x}
         x={x}
         y={y}
-        width="3"
-        height={15.2 - y}
-        rx="1.5"
+        width="2.9"
+        height={15 - y}
+        rx="1.45"
         fill="currentColor"
         className={i < bars ? "lit" : "unlit"}
       />
@@ -71,6 +72,45 @@ const PocoSignal = ({ bars = 4 }) => (
   </svg>
 );
 
+/*
+ * Pixel "LTE" / "5G" label drawn as rounded strokes (Google Sans-like bold
+ * letters in the reference), so it looks the same on every computer.
+ */
+const PIXEL_BADGES = {
+  LTE: {
+    width: 17.8,
+    d: "M1 1V9H3.1M6.1 1H10.4M8.25 1V9M16.8 1H13.5V9H16.8M13.5 5H16.3",
+  },
+  "5G": {
+    width: 18,
+    d: "M5.9 0.9H2.1L1.7 4.6C2.3 4.2 3 4 3.7 4 5.3 4 6.4 5.1 6.4 6.5 6.4 8 5.2 9.1 3.7 9.1 2.8 9.1 2 8.7 1.2 7.9M16.3 2.2A4 4 0 1 0 17 5.2H14.1",
+  },
+};
+const PixelBadge = ({ badge }) => {
+  const shape = PIXEL_BADGES[badge];
+  if (!shape) return <span className="sbBadge">{badge}</span>;
+  return (
+    <svg
+      className="sbBadge sbBadgeSvg"
+      viewBox={`0 0 ${shape.width} 10`}
+      style={{ width: `${(1.3 * shape.width) / 10}vh` }}
+      role="img"
+      aria-label={badge}
+      data-badge={badge}
+    >
+      <title>{badge}</title>
+      <path
+        d={shape.d}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+};
+
 /** Charging bolt drawn where the battery terminal would be. */
 const Bolt = ({ className }) => (
   <svg className={className} viewBox="0 0 10 16" aria-hidden="true">
@@ -100,7 +140,10 @@ const PixelBattery = ({ level, mode }) => {
   return (
     <span className={`pxBatteryWrap look-${look}`} data-look={look}>
       <span className="pxBattery" data-digits={String(level).length}>
-        <span className="pxBatteryFill" style={{ width: `${batteryFill(level) * 100}%` }} />
+        {/* The clip keeps the fill inside the rounded body at any level. */}
+        <span className="pxBatteryClip">
+          <span className="pxBatteryFill" style={{ width: `${batteryFill(level) * 100}%` }} />
+        </span>
         <span className="pxBatteryNum">{level}</span>
       </span>
       {look === "charging" && <Bolt className="sbBolt" />}
@@ -149,7 +192,8 @@ const StatusBar = ({ settings, onClockClick, onBatteryClick, onNetworkClick }) =
           aria-label={`Network ${label}, signal ${bars} of 4. Click to change.`}
           title="Click to change Wi-Fi / LTE / 5G and signal strength"
         >
-          {badge && <span className="sbBadge">{badge}</span>}
+          {badge &&
+            (pixel ? <PixelBadge badge={badge} /> : <span className="sbBadge">{badge}</span>)}
           {pixel ? <PixelSignal bars={bars} /> : <PocoSignal bars={bars} />}
           {!badge && (pixel ? <PixelWifi /> : <PocoWifi />)}
         </button>

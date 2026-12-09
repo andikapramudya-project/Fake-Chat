@@ -135,10 +135,50 @@ export const canForward = (message) => {
   return type === "text" || type === "image" || type === "voice";
 };
 
+/**
+ * "Delete for everyone" leaves a placeholder bubble ("Pesan ini dihapus" for
+ * received, "Anda menghapus pesan ini" for sent). Calls and dividers can only
+ * be removed completely.
+ */
+export const canDeleteForEveryone = canForward;
+export const isDeleted = (message) => canDeleteForEveryone(message) && message?.deleted === true;
+export const deletedText = (self) => (self ? "Anda menghapus pesan ini" : "Pesan ini dihapus");
+
 /** Show the forwarded label / quick-forward button only where they make sense. */
-export const forwardedLabel = (message) => canForward(message) && message?.forwarded === true;
+export const forwardedLabel = (message) =>
+  canForward(message) && !isDeleted(message) && message?.forwarded === true;
 export const forwardButton = (message) =>
   messageType(message) === "image" && message?.forwardButton === true;
+
+/** Photos and voice notes can be shown as "not downloaded yet". */
+export const canBeUndownloaded = (message) => {
+  const type = messageType(message);
+  return type === "image" || type === "voice";
+};
+export const notDownloaded = (message) =>
+  canBeUndownloaded(message) && message?.notDownloaded === true;
+
+/** Voice-note transcript shown under the waveform ("" when there is none). */
+export const voiceTranscript = (message) =>
+  messageType(message) === "voice" ? String(message?.voice?.transcript ?? "").trim() : "";
+
+/**
+ * File size WhatsApp shows on an undownloaded photo, e.g. "308 kB" or
+ * "1,2 MB" (Indonesian decimal comma). Estimated from the data URL when the
+ * user did not type one.
+ */
+export const formatFileSize = (bytes) => {
+  const b = Math.max(1, Math.round(Number(bytes) || 0));
+  if (b < 1000 * 1000) return `${Math.max(1, Math.round(b / 1000))} kB`;
+  return `${(b / 1000 / 1000).toFixed(1).replace(".", ",")} MB`;
+};
+export const estimateImageBytes = (src) => {
+  const text = String(src ?? "");
+  const comma = text.indexOf(",");
+  return Math.round(((comma >= 0 ? text.length - comma - 1 : text.length) * 3) / 4);
+};
+export const photoSizeLabel = (message) =>
+  String(message?.sizeLabel ?? "").trim() || formatFileSize(estimateImageBytes(message?.image?.src));
 
 /** Which notification sound a message plays: "send", "receive" or null. */
 export const soundFor = (message) => {
@@ -157,6 +197,9 @@ export const formatClockDuration = (totalSeconds) => {
   const sec = s % 60;
   return h > 0 ? `${h}:${pad2(m)}:${pad2(sec)}` : `${m}:${pad2(sec)}`;
 };
+
+/** Voice-note length as WhatsApp in Indonesian shows it under the waveform: "0.04". */
+export const displayDuration = (totalSeconds) => formatClockDuration(totalSeconds).replace(/:/g, ".");
 
 /** Call length as WhatsApp (Indonesian) shows it: "45 dtk", "3 mnt 20 dtk", "1 jam 5 mnt". */
 export const formatCallDuration = (totalSeconds) => {
@@ -215,7 +258,7 @@ export const normalizeCall = (call) => {
  */
 export const callSummary = (rawCall) => {
   const call = normalizeCall(rawCall);
-  const kind = call.media === "video" ? "Panggilan video" : "Telepon suara";
+  const kind = call.media === "video" ? "Telepon video" : "Telepon suara";
   const incoming = call.direction === "incoming";
   if (call.result === "answered") {
     return { title: kind, detail: formatCallDuration(call.durationSec), missed: false };
