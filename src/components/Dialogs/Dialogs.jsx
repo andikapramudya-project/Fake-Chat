@@ -11,7 +11,13 @@ import {
   NETWORK_IDS,
   SIGNAL_LEVELS,
   batteryLook,
+  canBeUndownloaded,
+  canDeleteForEveryone,
   canForward,
+  deletedText,
+  isDeleted,
+  isSelf,
+  photoSizeLabel,
   signalBars,
   withNetwork,
   DEFAULT_SCENE_SEC,
@@ -629,7 +635,7 @@ const VoiceDialog = ({ close }) => {
 /* ---------- Message time (hold or right-click a bubble) ---------- */
 
 const TimeDialog = ({ close, dialog }) => {
-  const { messageList, setMessageList, setDialog } = useContext(AppContext);
+  const { messageList, setMessageList, setDialog, chatDate } = useContext(AppContext);
   const index = messageList.findIndex((m) => m.msgId === dialog.msgId);
   const message = messageList[index];
   const [h, m] = (message?.time || "00:00").split(":");
@@ -637,14 +643,28 @@ const TimeDialog = ({ close, dialog }) => {
   const [minute, setMinute] = useState(m);
   const [forwarded, setForwarded] = useState(message?.forwarded === true);
   const [fwdButton, setFwdButton] = useState(message?.forwardButton === true);
+  const [pending, setPending] = useState(message?.notDownloaded === true);
+  const [sizeLabel, setSizeLabel] = useState(message?.sizeLabel ?? "");
+  const [transcript, setTranscript] = useState(message?.voice?.transcript ?? "");
   const [error, setError] = useState("");
+  const transcriptId = useId();
+  const sizeId = useId();
   if (!message) return null;
-  const forwardable = canForward(message);
-  const photo = messageType(message) === "image";
+  const type = messageType(message);
+  const deleted = isDeleted(message);
+  const forwardable = canForward(message) && !deleted;
+  const photo = type === "image" && !deleted;
+  const voice = type === "voice" && !deleted;
+  const downloadable = canBeUndownloaded(message) && !deleted;
   const bounds = timeBounds(messageList, index);
   const parsed = parseMessageTime(hour, minute, bounds);
-  // A divider can go above any message except the first one of a day.
-  const canInsertDate = index > 0 && messageType(messageList[index - 1]) !== "date";
+  // A divider can go above any message except the first one of a day. The
+  // first message can get one when the top date was removed.
+  const canInsertDate =
+    (index > 0 && messageType(messageList[index - 1]) !== "date") || (index === 0 && !chatDate);
+
+  const update = (changes) =>
+    setMessageList((list) => list.map((x) => (x.msgId === message.msgId ? { ...x, ...changes } : x)));
 
   const save = () => {
     if (!parsed.ok) {
@@ -652,20 +672,36 @@ const TimeDialog = ({ close, dialog }) => {
       return;
     }
     const extra = forwardable ? { forwarded } : {};
-    if (photo) extra.forwardButton = fwdButton;
-    setMessageList((list) =>
-      list.map((x) => (x.msgId === message.msgId ? { ...x, time: parsed.value, ...extra } : x))
-    );
+    if (photo) {
+      extra.forwardButton = fwdButton;
+      extra.sizeLabel = sizeLabel.trim();
+    }
+    if (downloadable) extra.notDownloaded = pending;
+    if (voice) extra.voice = { ...message.voice, transcript: transcript.trim() };
+    update({ time: parsed.value, ...extra });
+    close();
+  };
+  const remove = () => {
+    setMessageList((list) => list.filter((x) => x.msgId !== message.msgId));
+    close();
+  };
+  const deleteForEveryone = () => {
+    update({ deleted: true, ...(parsed.ok ? { time: parsed.value } : {}) });
+    close();
+  };
+  const restore = () => {
+    update({ deleted: false });
     close();
   };
   const onField = (setter) => (v) => {
     setter(v);
     setError("");
   };
+  const title = deleted ? "Deleted message" : forwardable ? "Message options" : "Message time";
 
   return (
     <Modal
-      title={forwardable ? "Message options" : "Message time"}
+      title={title}
       onClose={close}
       onSubmit={save}
       actions={
@@ -683,7 +719,7 @@ const TimeDialog = ({ close, dialog }) => {
             Cancel
           </button>
           <button type="submit" className="primary">
-            {forwardable ? "Save" : "Save time"}
+            {forwardable || deleted ? "Save" : "Save time"}
           </button>
         </>
       }
@@ -714,6 +750,70 @@ const TimeDialog = ({ close, dialog }) => {
           hint="The round quick-forward arrow WhatsApp shows next to photos."
         />
       )}
+      {downloadable && (
+        <Toggle
+          label="Not downloaded yet"
+          checked={pending}
+          onChange={setPending}
+          hint={
+            photo
+              ? "Blurred photo with the download size in the middle."
+              : "Download arrow instead of the play button."
+          }
+        />
+      )}
+      {photo && pending && (
+        <div className="field">
+          <label htmlFor={sizeId}>Download size</label>
+          <input
+            id={sizeId}
+            name="photoSize"
+            value={sizeLabel}
+            maxLength={12}
+            placeholder={photoSizeLabel({ ...message, sizeLabel: "" })}
+            onChange={(e) => setSizeLabel(e.target.value)}
+          />
+        </div>
+      )}
+      {voice && (
+        <div className="field">
+          <label htmlFor={transcriptId}>Transcript (shown under the voice note)</label>
+          <textarea
+            id={transcriptId}
+            name="voiceTranscript"
+            rows={3}
+            maxLength={600}
+            value={transcript}
+            placeholder="Leave empty to hide the transcript"
+            onChange={(e) => setTranscript(e.target.value)}
+          />
+        </div>
+      )}
+      <div className="deleteRow" role="group" aria-label="Delete">
+        {deleted ? (
+          <button type="button" onClick={restore}>
+            Restore message
+          </button>
+        ) : (
+          canDeleteForEveryone(message) && (
+            <button type="button" className="danger" onClick={deleteForEveryone}>
+              Delete for everyone
+            </button>
+          )
+        )}
+        <button type="button" className="danger" onClick={remove}>
+          {type === "call" ? "Delete call" : "Delete"}
+        </button>
+      </div>
+      <p className="dialogHint">
+        {deleted
+          ? `Shown as “${deletedText(isSelf(message))}”. Restore brings the original back.`
+          : canDeleteForEveryone(message)
+            ? `“Delete” removes it from the chat. “Delete for everyone” leaves “${deletedText(
+                isSelf(message)
+              )}”.`
+            : "“Delete” removes it from the chat."}
+      </p>
     </Modal>
   );
 };
@@ -731,7 +831,7 @@ const DateDialog = ({ close, dialog }) => {
   const index = top ? -1 : editIndex >= 0 ? editIndex : insertIndex;
   const bounds = dateBounds(messageList, index, chatDate);
   const current = top ? chatDate : editIndex >= 0 ? messageList[editIndex].date : null;
-  const [value, setValue] = useState(() => current ?? suggestDate(bounds));
+  const [value, setValue] = useState(() => current || suggestDate(bounds));
   const [error, setError] = useState("");
   if ((dialog.editId && editIndex < 0) || (dialog.insertBefore && insertIndex < 0)) return null;
 
@@ -766,7 +866,8 @@ const DateDialog = ({ close, dialog }) => {
     close();
   };
   const remove = () => {
-    setMessageList((list) => list.filter((m) => m.msgId !== dialog.editId));
+    if (top) setChatDate(null);
+    else setMessageList((list) => list.filter((m) => m.msgId !== dialog.editId));
     close();
   };
 
@@ -778,7 +879,7 @@ const DateDialog = ({ close, dialog }) => {
       onSubmit={save}
       actions={
         <>
-          {editIndex >= 0 && (
+          {(editIndex >= 0 || top) && (
             <button type="button" className="danger" onClick={remove}>
               Delete divider
             </button>

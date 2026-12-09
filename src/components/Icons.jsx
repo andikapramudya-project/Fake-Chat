@@ -42,17 +42,17 @@ export const BackIcon = (p) => (
 export const VideoIcon = (p) => (
   <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...p}>
     <rect
-      x="2.5"
-      y="4.8"
-      width="14.4"
-      height="14.4"
-      rx="1.9"
+      x="2.2"
+      y="5.4"
+      width="14.6"
+      height="13.2"
+      rx="1.8"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.1"
+      strokeWidth="2.2"
     />
     <path
-      d="M17.6 10.4 22.2 7.3v9.4l-4.6-3.1Z"
+      d="M16.9 10.6 22.3 7.4v9.2l-5.4-3.2Z"
       fill="currentColor"
       stroke="currentColor"
       strokeWidth="0.8"
@@ -108,23 +108,23 @@ export const MoreIcon = (p) => (
 
 // WhatsApp's composer "sticker" face: rounded square with a peeled corner.
 export const EmojiIcon = (p) => (
-  <Line {...p} width={1.9}>
+  <Line {...p} width={2.2}>
     <path d="M20.6 12.6V7.4a4 4 0 0 0-4-4H7.4a4 4 0 0 0-4 4v9.2a4 4 0 0 0 4 4h5.2l8-8Z" />
     <path d="M12.6 20.6v-3.9a4.1 4.1 0 0 1 4.1-4.1h3.9" />
     <path d="M7.6 13.6a4.6 4.6 0 0 0 3.6 2.4" />
-    <circle cx="9" cy="9.6" r=".9" fill="currentColor" stroke="none" />
-    <circle cx="15" cy="9.6" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="9.6" r="1.15" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="9.6" r="1.15" fill="currentColor" stroke="none" />
   </Line>
 );
 
 export const AttachIcon = (p) => (
-  <Line {...p} width={1.9}>
+  <Line {...p} width={2.2}>
     <path d="M16.8 7.2v9a4.8 4.8 0 0 1-9.6 0V6.4a3.3 3.3 0 0 1 6.6 0v9.4a1.8 1.8 0 0 1-3.6 0V7.6" />
   </Line>
 );
 
 export const CameraIcon = (p) => (
-  <Line {...p} width={1.9}>
+  <Line {...p} width={2.2}>
     <path d="M4.8 6.8h2.7l1.6-2.2h5.8l1.6 2.2h2.7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4.8a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" />
     <circle cx="12" cy="13" r="3.6" />
   </Line>
@@ -186,30 +186,39 @@ export const SELF_AVATAR = avatarSvg("#242446", "#a690fd");
 
 const HANDSET =
   "M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z";
-const CAMERA =
-  "M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z";
 
 /**
- * Call-card glyph like WhatsApp: a filled handset (or camera) with the call
- * direction arrow in its corner. Incoming points in, outgoing points out.
+ * Call-card glyph like WhatsApp (2026 Android reference).
+ * Voice: a filled handset with the direction arrow in its top-right corner.
+ * Video: a filled camera whose arrow is cut out of the body (drawn in the
+ * badge color via --call-cut), with the lens wedge on the right.
+ * Incoming points in (↙), outgoing points out (↗).
  */
 export const CallCardIcon = ({ media, direction, ...p }) => {
-  const video = media === "video";
-  const arrow =
-    direction === "incoming"
-      ? video
-        ? "M21 3.6 16.2 8.4M16.2 4.6v3.8H20"
-        : "M20.6 3.4 14.6 9.4M14.6 5v4.4H19"
-      : video
-        ? "M16.2 8.4 21 3.6M17.2 3.6H21v3.8"
-        : "M14.6 9.4 20.6 3.4M16.2 3.4h4.4v4.4";
+  const incoming = direction === "incoming";
+  if (media === "video") {
+    const arrow = incoming
+      ? "M11.6 9.3 7.3 13.6M7.3 10.4v3.2h3.2"
+      : "M7.3 13.6 11.6 9.3M8.4 9.3h3.2v3.2";
+    return (
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-glyph="video" {...p}>
+        <rect x="1.6" y="5.2" width="16.2" height="13.6" rx="2.2" fill="currentColor" />
+        <path d="M17 10.3 22.4 6.9v10.2L17 13.7Z" fill="currentColor" strokeLinejoin="round" />
+        <path
+          d={arrow}
+          fill="none"
+          stroke="var(--call-cut, #343a3f)"
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  const arrow = incoming ? "M20.6 3.4 14.6 9.4M14.6 5v4.4H19" : "M14.6 9.4 20.6 3.4M16.2 3.4h4.4v4.4";
   return (
-    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...p}>
-      {video ? (
-        <path d={CAMERA} fill="currentColor" transform="translate(-0.2 4.6) scale(0.82)" />
-      ) : (
-        <path d={HANDSET} fill="currentColor" />
-      )}
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" data-glyph="voice" {...p}>
+      <path d={HANDSET} fill="currentColor" />
       <path
         d={arrow}
         fill="none"
@@ -221,3 +230,18 @@ export const CallCardIcon = ({ media, direction, ...p }) => {
     </svg>
   );
 };
+
+/** "No entry" circle used by deleted messages (Pesan ini dihapus). */
+export const DeletedIcon = (p) => (
+  <Line {...p} width={1.9}>
+    <circle cx="12" cy="12" r="8.6" />
+    <path d="M5.9 5.9 18.1 18.1" />
+  </Line>
+);
+
+/** Download arrow into a tray (voice notes / photos not downloaded yet). */
+export const DownloadIcon = (p) => (
+  <Line {...p} width={2.2}>
+    <path d="M12 3.6v11M7.4 10.2 12 14.8l4.6-4.6M4.2 15.4v3.2a1.6 1.6 0 0 0 1.6 1.6h12.4a1.6 1.6 0 0 0 1.6-1.6v-3.2" />
+  </Line>
+);

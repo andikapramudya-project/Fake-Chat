@@ -68,6 +68,10 @@ sehingga hasil ekspor tetap berproporsi ponsel.
 - Label **Diteruskan** pada teks, foto, dan pesan suara, plus tombol terusan di samping foto.
 - Pemisah tanggal ("Hari ini", "Kemarin", nama hari, atau tanggal lengkap) yang bisa ditambah di tengah chat.
 - Tekan-tahan atau klik kanan pesan untuk mengubah jamnya. Urutan waktu tetap dijaga.
+- Hapus pesan, foto, pesan suara, riwayat panggilan, atau pemisah tanggal lewat tekan-tahan.
+- **Hapus untuk semua orang**: menyisakan *Pesan ini dihapus* (penerima) atau *Anda menghapus pesan ini* (pengirim).
+- Transkripsi pesan suara di bawah gelombang suara.
+- Foto dan pesan suara bisa tampil **belum diunduh** (foto buram dengan ukuran file, ikon unduh pada pesan suara). Foto tampil tanpa bingkai seperti WhatsApp terbaru.
 
 **Kontak dan header**
 - Nama, status, dan foto profil dapat diubah; status bisa disembunyikan.
@@ -123,7 +127,10 @@ Buka alamat yang ditampilkan Vite, biasanya `http://localhost:3000`.
 | Mengirim foto | Klik lampiran/kamera, paste foto, atau seret file ke chat. Teks di input menjadi caption. |
 | Mengubah jam pesan | Tekan-tahan (atau klik kanan) pesan. Jam dibatasi antara pesan sebelum dan sesudahnya. |
 | Pesan terusan | Tekan-tahan pesan, centang **Forwarded (Diteruskan)**. Untuk foto, bisa ditambah **Forward button beside the photo**. |
-| Mengubah tanggal | Klik label tanggal ("Hari ini") di atas chat. |
+| Menghapus | Tekan-tahan item, lalu **Delete** (hilang dari chat) atau **Delete for everyone** (menyisakan teks "pesan dihapus"). **Restore message** mengembalikannya. |
+| Transkripsi pesan suara | Tekan-tahan pesan suara, isi **Transcript**, lalu **Save**. |
+| Foto/pesan suara belum diunduh | Tekan-tahan, centang **Not downloaded yet**. Ukuran file foto bisa diisi di **Download size**. |
+| Mengubah tanggal | Klik atau tekan-tahan label tanggal ("Hari ini") di atas chat. **Delete divider** menghapusnya. |
 | Menambah pemisah tanggal | Menu **⋮ → Add date divider**, atau **Add date above** di dialog jam pesan. |
 | Memindahkan pesan | Klik dua kali pada gelembung pesan. |
 | Menyimpan gambar | Menu **⋮ → Take screenshot**. |

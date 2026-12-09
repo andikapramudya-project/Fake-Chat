@@ -134,7 +134,7 @@ test("voice and video call cards for every direction/result, editable and deleta
   await expect(cards.nth(0)).toContainText("3 mnt 20 dtk");
   await expect(cards.nth(0)).toContainText("08.15");
   await expect(cards.nth(0)).toHaveClass(/ml/);
-  await expect(cards.nth(1)).toContainText("Panggilan video");
+  await expect(cards.nth(1)).toContainText("Telepon video");
   await expect(cards.nth(1)).toContainText("45 dtk");
   await expect(cards.nth(1)).toHaveClass(/mr/);
   await expect(cards.nth(2)).toContainText("Telepon suara tak terjawab");
@@ -144,7 +144,7 @@ test("voice and video call cards for every direction/result, editable and deleta
   await expect(cards.nth(3)).not.toContainText("tak terjawab");
   await expect(cards.nth(3)).not.toHaveClass(/missed/);
   await expect(cards.nth(4)).toContainText("Dibatalkan");
-  await expect(cards.nth(5)).toContainText("Panggilan video tak terjawab");
+  await expect(cards.nth(5)).toContainText("Telepon video tak terjawab");
   // No call-length text on calls that never connected.
   for (const i of [2, 3, 4, 5]) await expect(cards.nth(i)).not.toContainText(/\d+ (dtk|mnt)/);
   // Call cards have no read ticks.
@@ -193,7 +193,7 @@ test("outgoing and incoming voice messages", async ({ page }) => {
   await expect(page.locator(".recPanel")).toHaveCount(0);
   const mine = page.locator(".voiceMsg.mr");
   await expect(mine).toHaveCount(1);
-  await expect(mine.locator(".voiceDuration")).toHaveText("2:05");
+  await expect(mine.locator(".voiceDuration")).toHaveText("2.05");
   await expect(mine.locator(".ticks")).toHaveCount(1);
 
   await startVoice(page, { sender: "Them", seconds: "7" });
@@ -201,7 +201,7 @@ test("outgoing and incoming voice messages", async ({ page }) => {
   await page.locator(".themRecording").getByRole("button", { name: "Send" }).click();
   const theirs = page.locator(".voiceMsg.ml");
   await expect(theirs).toHaveCount(1);
-  await expect(theirs.locator(".voiceDuration")).toHaveText("0:07");
+  await expect(theirs.locator(".voiceDuration")).toHaveText("0.07");
   await expect(theirs.locator(".ticks")).toHaveCount(0);
   await expect(page.getByLabel("Contact status")).toHaveValue("online");
 

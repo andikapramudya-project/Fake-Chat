@@ -1,25 +1,32 @@
 import React, { useContext, useRef, useState } from "react";
 import "./index.css";
-import ChatMessage from "../ChatMessage/ChatMessage";
+import ChatMessage, { useLongPress } from "../ChatMessage/ChatMessage";
 import RecordingPanel from "./RecordingPanel";
 import { EmojiIcon, AttachIcon, CameraIcon, MicIcon, SendIcon } from "../Icons";
 import { AppContext } from "../../App";
 import { newId, nowTime, loadImageFile } from "../../utils";
 import { dateLabel, isGroupStart, isSelf, messageType, nextMessageTime } from "../../model";
 
-/** Date divider ("Hari ini", "Kemarin", …). Click it to pick another date. */
-const DateChip = ({ date, onClick, componentRef }) => (
-  <button
-    type="button"
-    className="dayChip"
-    ref={componentRef || undefined}
-    onClick={onClick}
-    data-date={date}
-    title="Click to change the date"
-  >
-    {dateLabel(date)}
-  </button>
-);
+/**
+ * Date divider ("Hari ini", "Kemarin", …). Click, hold or right-click it to
+ * pick another date or delete it.
+ */
+const DateChip = ({ date, onClick, componentRef }) => {
+  const press = useLongPress(onClick);
+  return (
+    <button
+      type="button"
+      className="dayChip"
+      ref={componentRef || undefined}
+      onClick={onClick}
+      data-date={date}
+      title="Click, hold or right-click to change or delete the date"
+      {...press}
+    >
+      {dateLabel(date)}
+    </button>
+  );
+};
 
 const ChatScreen = () => {
   const [chatInput, setChatInput] = useState("");
@@ -186,7 +193,7 @@ const ChatScreen = () => {
             Hold or right-click a bubble to change its time; click the date to change it.
           </div>
         )}
-        {messageList.length > 0 && (
+        {messageList.length > 0 && chatDate && (
           <DateChip
             date={chatDate}
             onClick={() => openDialog({ kind: "date", target: "top" })}

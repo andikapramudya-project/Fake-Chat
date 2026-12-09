@@ -95,15 +95,21 @@
   gap: 0.75vh;
 }
 
-.sb-pixel8pro .sbBadge {
-  font-size: 1.62vh;
-  letter-spacing: -0.02em;
+/* Reference (LTE, 1008×2244): letters ≈29 px tall, bars ≈42×30 px, 14 px
+   between them. */
+.sb-pixel8pro .sbBadgeSvg {
+  display: block;
+  height: 1.3vh;
   margin-right: 0.05vh;
 }
 
+.sb-pixel8pro .sbNetworkBtn {
+  gap: 0.62vh;
+}
+
 .sb-pixel8pro .sbSignal {
-  width: 1.6vh;
-  height: 1.42vh;
+  width: 1.87vh;
+  height: 1.34vh;
 }
 
 .sb-pixel8pro .sbWifi {
@@ -136,18 +142,28 @@
   background: #8f9396;
 }
 
+.pxBatteryClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
 .pxBatteryFill {
   position: absolute;
   inset: 0 auto 0 0;
-  border-radius: 0.46vh 0 0 0.46vh;
   background: #f7f8fa;
 }
 
+/* The number box is trimmed to the digit height, so flex centering puts the
+   digits exactly in the middle of the body (also on the red low battery). */
 .pxBatteryNum {
   position: relative;
+  display: block;
   font-size: 1.4vh;
   font-weight: 700;
   line-height: 1;
+  text-box: trim-both cap alphabetic;
   color: #3c3c3c;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;

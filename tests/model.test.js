@@ -5,6 +5,14 @@ import {
   NETWORK_IDS,
   batteryLook,
   canForward,
+  canBeUndownloaded,
+  deletedText,
+  displayDuration,
+  formatFileSize,
+  isDeleted,
+  notDownloaded,
+  photoSizeLabel,
+  voiceTranscript,
   forwardButton,
   forwardedLabel,
   signalBars,
@@ -89,12 +97,12 @@ test("call labels follow direction and result (Indonesian WhatsApp wording)", ()
   const s = (media, direction, result, durationSec = 0) =>
     callSummary({ media, direction, result, durationSec });
   assert.deepEqual(s("voice", "outgoing", "answered", 13), { title: "Telepon suara", detail: "13 dtk", missed: false });
-  assert.deepEqual(s("video", "incoming", "answered", 65), { title: "Panggilan video", detail: "1 mnt 5 dtk", missed: false });
+  assert.deepEqual(s("video", "incoming", "answered", 65), { title: "Telepon video", detail: "1 mnt 5 dtk", missed: false });
   assert.deepEqual(s("voice", "incoming", "missed"), { title: "Telepon suara tak terjawab", detail: "Ketuk untuk menelepon balik", missed: true });
-  assert.deepEqual(s("video", "incoming", "cancelled"), { title: "Panggilan video tak terjawab", detail: "Ketuk untuk menelepon balik", missed: true });
+  assert.deepEqual(s("video", "incoming", "cancelled"), { title: "Telepon video tak terjawab", detail: "Ketuk untuk menelepon balik", missed: true });
   // Unanswered outgoing calls are never shown as missed.
   assert.deepEqual(s("voice", "outgoing", "missed"), { title: "Telepon suara", detail: "Tidak dijawab", missed: false });
-  assert.deepEqual(s("video", "outgoing", "cancelled"), { title: "Panggilan video", detail: "Dibatalkan", missed: false });
+  assert.deepEqual(s("video", "outgoing", "cancelled"), { title: "Telepon video", detail: "Dibatalkan", missed: false });
 });
 
 test("unanswered calls carry no duration", () => {
@@ -304,4 +312,33 @@ test("forwarded label only on text, photo and voice; button only on photos", () 
   assert.deepEqual([text, photo, voice, call, date].map(forwardedLabel), [true, true, true, false, false]);
   assert.deepEqual([text, photo, voice, call, date].map(forwardButton), [false, true, false, false, false]);
   assert.equal(forwardedLabel({ text: "lama" }), false);
+});
+
+test("delete for everyone: placeholder text per side, never on calls or dividers", () => {
+  const text = { msgId: "a", text: "hai", deleted: true, forwarded: true };
+  const call = { msgId: "d", type: "call", call: { media: "voice" }, deleted: true };
+  const date = { msgId: "e", type: "date", date: "2026-11-23", deleted: true };
+  assert.equal(isDeleted(text), true);
+  assert.equal(isDeleted(call), false);
+  assert.equal(isDeleted(date), false);
+  assert.equal(isDeleted({ text: "ok" }), false);
+  // A deleted message no longer shows "Diteruskan".
+  assert.equal(forwardedLabel(text), false);
+  assert.equal(deletedText(false), "Pesan ini dihapus");
+  assert.equal(deletedText(true), "Anda menghapus pesan ini");
+});
+
+test("not downloaded photos and voice notes, file size and transcript", () => {
+  const photo = { msgId: "b", image: { src: "data:image/png;base64," + "A".repeat(4000), width: 1, height: 1 }, notDownloaded: true };
+  const voice = { msgId: "c", type: "voice", voice: { durationSec: 4, transcript: "  Halo semua  " }, notDownloaded: true };
+  const text = { msgId: "a", text: "hai", notDownloaded: true };
+  assert.deepEqual([photo, voice, text].map(canBeUndownloaded), [true, true, false]);
+  assert.deepEqual([photo, voice, text].map(notDownloaded), [true, true, false]);
+  assert.equal(photoSizeLabel(photo), "3 kB");
+  assert.equal(photoSizeLabel({ ...photo, sizeLabel: "308 kB" }), "308 kB");
+  assert.equal(formatFileSize(1_250_000), "1,3 MB");
+  assert.equal(voiceTranscript(voice), "Halo semua");
+  assert.equal(voiceTranscript(text), "");
+  assert.equal(displayDuration(4), "0.04");
+  assert.equal(displayDuration(725), "12.05");
 });

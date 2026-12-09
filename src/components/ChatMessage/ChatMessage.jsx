@@ -3,15 +3,29 @@ import { AppContext } from "../../App";
 import {
   avatarSrc,
   callSummary,
+  deletedText,
+  displayDuration,
   displayTime,
   forwardButton,
   forwardedLabel,
-  formatClockDuration,
+  isDeleted,
   messageType,
   normalizeCall,
+  notDownloaded,
+  photoSizeLabel,
+  voiceTranscript,
   waveformBars,
 } from "../../model";
-import { CallCardIcon, ForwardIcon, MicIcon, PauseIcon, PlayIcon, SELF_AVATAR } from "../Icons";
+import {
+  CallCardIcon,
+  DeletedIcon,
+  DownloadIcon,
+  ForwardIcon,
+  MicIcon,
+  PauseIcon,
+  PlayIcon,
+  SELF_AVATAR,
+} from "../Icons";
 import "./index.css";
 
 export const Ticks = () => (
@@ -111,8 +125,8 @@ const useTimeEditor = (message) => {
   return useLongPress(() => openDialog({ kind: "time", msgId: message.msgId }));
 };
 
-const HOLD_HINT = "Hold or right-click to change the time";
-const HOLD_HINT_FWD = "Hold or right-click for time and forwarded options";
+const HOLD_HINT = "Hold or right-click to change the time or delete";
+const HOLD_HINT_FWD = "Hold or right-click for time, forwarded, delete and more options";
 
 /* ---------- Call history card ---------- */
 
@@ -203,53 +217,103 @@ const VoiceBubble = ({ message, left, first, componentRef, onFlip }) => {
   const shown = playing || progress > 0 ? progress * duration : duration;
   const playedBars = Math.round(progress * BAR_COUNT);
   const avatar = left ? avatarSrc(contact.avatar) : SELF_AVATAR;
+  const forwarded = forwardedLabel(message);
+  const pending = notDownloaded(message);
+  const transcript = voiceTranscript(message);
+  const meta = <Meta time={message.time} ticks={!left} />;
 
+  // Forwarded voice notes show an orange mic badge on the right instead of
+  // the sender's photo (reference: WhatsApp Android 2026).
   return (
     <div
       onClick={onFlip}
-      className={`message voiceMsg ${left ? "ml" : "mr"} ${first ? "first" : ""}`}
+      className={`message voiceMsg ${left ? "ml" : "mr"} ${first ? "first" : ""} ${
+        forwarded ? "voiceFwd" : ""
+      } ${transcript ? "hasTranscript" : ""} ${pending ? "notDownloaded" : ""}`}
       title={`Double-click to switch sides. ${HOLD_HINT_FWD}.`}
       ref={componentRef || undefined}
       data-type="voice"
-      data-forwarded={forwardedLabel(message) ? "true" : undefined}
+      data-forwarded={forwarded ? "true" : undefined}
+      data-downloaded={pending ? "false" : undefined}
       {...press}
     >
-      {forwardedLabel(message) && <ForwardedLabel />}
+      {forwarded && <ForwardedLabel />}
       <div className="voiceRow">
-        <span className="voiceAvatar">
-          <img src={avatar} alt="" draggable={false} />
-          <MicIcon className={`voiceMic ${left ? "unplayed" : ""}`} />
-        </span>
-        <button
-          type="button"
-          className="voicePlay"
-          onClick={togglePlay}
-          onDoubleClick={(e) => e.stopPropagation()}
-          aria-label={playing ? "Pause voice message preview" : "Play voice message preview"}
-          title="Visual preview only, no audio"
-        >
-          {playing ? <PauseIcon /> : <PlayIcon />}
-        </button>
+        {!forwarded && (
+          <span className="voiceAvatar">
+            <img src={avatar} alt="" draggable={false} />
+            <MicIcon className={`voiceMic ${left ? "unplayed" : ""}`} />
+          </span>
+        )}
+        {pending ? (
+          <span className="voicePlay voiceDownload" aria-label="Voice message not downloaded">
+            <DownloadIcon />
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="voicePlay"
+            onClick={togglePlay}
+            onDoubleClick={(e) => e.stopPropagation()}
+            aria-label={playing ? "Pause voice message preview" : "Play voice message preview"}
+            title="Visual preview only, no audio"
+          >
+            {playing ? <PauseIcon /> : <PlayIcon />}
+          </button>
+        )}
         <div className="voiceTrack">
           <div className="voiceWave">
-            <span
-              className="voiceDot"
-              style={{ left: `calc(${progress.toFixed(4)} * (100% - 1.35vh))` }}
-            />
+            {!pending && (
+              <span
+                className="voiceDot"
+                style={{ left: `calc(${progress.toFixed(4)} * (100% - 1.35vh))` }}
+              />
+            )}
             {bars.map((h, i) => (
               <span
                 key={i}
-                className={`voiceBar ${i < playedBars ? "played" : ""}`}
-                style={{ height: `${Math.round(h * 100)}%` }}
+                className={`voiceBar ${h < 0.3 ? "quiet" : ""} ${i < playedBars ? "played" : ""}`}
+                style={h < 0.3 ? undefined : { height: `${Math.round(h * 100)}%` }}
               />
             ))}
           </div>
           <div className="voiceInfo">
-            <span className="voiceDuration">{formatClockDuration(shown)}</span>
-            <Meta time={message.time} ticks={!left} />
+            <span className="voiceDuration">{displayDuration(shown)}</span>
+            {!transcript && meta}
           </div>
         </div>
+        {forwarded && (
+          <span className="voiceFwdBadge" aria-hidden="true">
+            <MicIcon />
+          </span>
+        )}
       </div>
+      {transcript && (
+        <div className="voiceTranscript" data-transcript="true">
+          <span className="messageText">{`"${transcript}"`}</span>
+          {meta}
+        </div>
+      )}
+    </div>
+  );
+};
+
+/* ---------- Deleted for everyone ---------- */
+
+const DeletedBubble = ({ message, left, first, componentRef }) => {
+  const press = useTimeEditor(message);
+  return (
+    <div
+      className={`message deletedMsg ${left ? "ml" : "mr"} ${first ? "first" : ""}`}
+      title={`Deleted for everyone. ${HOLD_HINT}, or restore it.`}
+      ref={componentRef || undefined}
+      data-type={messageType(message)}
+      data-deleted="true"
+      {...press}
+    >
+      <DeletedIcon className="deletedIcon" />
+      <span className="deletedText">{deletedText(!left)}</span>
+      <Meta time={message.time} />
     </div>
   );
 };
@@ -272,6 +336,9 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
   };
 
   if (type === "call") return <CallCard message={message} componentRef={componentRef} />;
+  if (isDeleted(message)) {
+    return <DeletedBubble message={message} left={left} first={first} componentRef={componentRef} />;
+  }
   if (type === "voice") {
     return (
       <VoiceBubble
@@ -288,8 +355,9 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
 
   // WhatsApp shows very tall/wide photos cropped to a sensible shape.
   const ratio = image
-    ? Math.min(Math.max(image.width / image.height, 0.62), 1.9)
+    ? Math.min(Math.max(image.width / image.height, 0.56), 1.9)
     : 1;
+  const pending = image && notDownloaded(message);
 
   const forwarded = forwardedLabel(message);
   const fwdButton = forwardButton(message);
@@ -299,7 +367,11 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
       onClick={messageClick}
       className={`message ${left ? "ml" : "mr"} ${first ? "first" : ""} ${
         image ? "imageMsg" : ""
-      } ${forwarded ? "isForwarded" : ""}`}
+      } ${forwarded ? "isForwarded" : ""} ${image && text ? "hasCaption" : ""}`}
+      // Media fill the bubble edge to edge; tall photos get narrower, like
+      // WhatsApp (reference portrait photo ≈ 20vh wide, 35vh tall).
+      style={image ? { width: `min(72%, 34vh, ${(35 * ratio).toFixed(2)}vh)` } : undefined}
+      data-downloaded={pending ? "false" : undefined}
       title={`Double-click to switch sides. ${HOLD_HINT_FWD}.`}
       ref={componentRef || undefined}
       data-type={type}
@@ -310,8 +382,14 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
       {forwarded && <ForwardedLabel />}
       {image ? (
         <>
-          <div className="photo" style={{ aspectRatio: ratio }}>
+          <div className={`photo ${pending ? "pending" : ""}`} style={{ aspectRatio: ratio }}>
             <img src={image.src} alt="" draggable={false} />
+            {pending && (
+              <span className="downloadPill" aria-label={`Photo not downloaded, ${photoSizeLabel(message)}`}>
+                <DownloadIcon className="downloadPillIcon" />
+                <span>{photoSizeLabel(message)}</span>
+              </span>
+            )}
             {!text && <span className="photoMeta">{meta}</span>}
           </div>
           {text && (
