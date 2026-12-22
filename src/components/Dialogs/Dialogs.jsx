@@ -30,6 +30,8 @@ import {
   dateAllowed,
   dateBounds,
   dateLabel,
+  iosDateLabel,
+  isIos,
   displayTime,
   formatClock,
   isoDate,
@@ -47,7 +49,7 @@ import {
   timeAllowed,
   timeBounds,
 } from "../../model";
-import StatusBar, { PixelBattery, PocoBattery } from "../StatusBar/StatusBar";
+import StatusBar, { PresetBattery, statusBarClass } from "../StatusBar/StatusBar";
 import "./index.css";
 
 /* Editor dialogs. They live outside the phone element and carry .no-export,
@@ -260,7 +262,6 @@ const BatteryDialog = ({ close }) => {
     close();
   };
   const autoLow = mode === "normal" && parsed.ok && batteryLook(parsed.value, mode) === "low";
-  const Preview = phone.preset === "pocox7" ? PocoBattery : PixelBattery;
   return (
     <Modal
       title="Battery level"
@@ -290,8 +291,10 @@ const BatteryDialog = ({ close }) => {
             setError("");
           }}
         />
-        <div className={`batteryPreview sb-${phone.preset}`} aria-hidden="true">
-          {parsed.ok && <Preview level={parsed.value} mode={mode} />}
+        <div className={`batteryPreview ${statusBarClass(phone.preset)}`} aria-hidden="true">
+          {parsed.ok && (
+            <PresetBattery preset={phone.preset} level={parsed.value} mode={mode} />
+          )}
         </div>
       </div>
       <ErrorText>{error}</ErrorText>
@@ -821,7 +824,8 @@ const TimeDialog = ({ close, dialog }) => {
 /* ---------- Date divider ---------- */
 
 const DateDialog = ({ close, dialog }) => {
-  const { messageList, setMessageList, chatDate, setChatDate } = useContext(AppContext);
+  const { messageList, setMessageList, chatDate, setChatDate, phone } = useContext(AppContext);
+  const shownLabel = isIos(phone.preset) ? iosDateLabel : dateLabel;
   const dateId = useId();
   const top = dialog.target === "top";
   const editIndex = dialog.editId ? messageList.findIndex((m) => m.msgId === dialog.editId) : -1;
@@ -911,7 +915,7 @@ const DateDialog = ({ close, dialog }) => {
       </div>
       <ErrorText>{error}</ErrorText>
       <p className="dialogHint">
-        Shown as <b>{dateAllowed(value, { min: null, max: null }) ? dateLabel(value) : "—"}</b>
+        Shown as <b>{dateAllowed(value, { min: null, max: null }) ? shownLabel(value) : "—"}</b>
         {" "}(today is {dateLabel(isoDate())}: “Hari ini”, yesterday “Kemarin”).
         {adding && !dialog.insertBefore && " Messages you send next appear under this divider."}
         {range && ` ${range}.`}

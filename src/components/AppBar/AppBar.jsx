@@ -1,7 +1,7 @@
 import React, { useContext } from "react";
 import { AppContext } from "../../App";
-import { avatarSrc } from "../../model";
-import { BackIcon, VideoIcon, CallIcon, MoreIcon, DropdownIcon } from "../Icons";
+import { avatarSrc, isIos } from "../../model";
+import { BackIcon, VideoIcon, CallIcon, MoreIcon, DropdownIcon, IosBackIcon, IosCallIcon, IosVideoIcon } from "../Icons";
 import "./index.css";
 
 const AppBar = () => {
@@ -24,12 +24,18 @@ const AppBar = () => {
   const theyRecord = recording && recording.self === false;
   const showStatus = phone.showContactStatus;
   // Business chats in WhatsApp show only the phone icon with a small ▾.
+  const ios = isIos(phone.preset);
+  const Back = ios ? IosBackIcon : BackIcon;
+  const Video = ios ? IosVideoIcon : VideoIcon;
+  const Call = ios ? IosCallIcon : CallIcon;
   const phoneOnly = phone.headerCalls === "phone";
 
   return (
     <div className="appBar">
       <div className="appBarLeft">
-        <BackIcon className="arrow" />
+        <span className="backBtn">
+          <Back className="arrow" />
+        </span>
         <button
           type="button"
           className="ppLabel"
@@ -67,6 +73,7 @@ const AppBar = () => {
         </div>
       </div>
       <div className={`appBarRight ${phoneOnly ? "phoneOnly" : ""}`} data-header-calls={phoneOnly ? "phone" : "both"}>
+        <div className="headerCalls">
         {phoneOnly ? (
           <div className="callCombo">
             <button
@@ -75,7 +82,7 @@ const AppBar = () => {
               aria-label="Add voice call"
               title="Add a voice call (Telepon suara) to the chat"
             >
-              <CallIcon className="appBarIcons" />
+              <Call className="appBarIcons callIcon" />
             </button>
             <button
               className="headerBtn callComboCaret"
@@ -94,7 +101,7 @@ const AppBar = () => {
               aria-label="Add video call"
               title="Add a video call (Telepon video) to the chat"
             >
-              <VideoIcon className="appBarIcons" />
+              <Video className="appBarIcons videoIcon" />
             </button>
             <button
               className="headerBtn"
@@ -102,12 +109,14 @@ const AppBar = () => {
               aria-label="Add voice call"
               title="Add a voice call (Telepon suara) to the chat"
             >
-              <CallIcon className="appBarIcons" />
+              <Call className="appBarIcons callIcon" />
             </button>
           </>
         )}
+        </div>
+        {/* iPhones have no ⋮ in the chat header: there it is an editor control only. */}
         <button
-          className={`headerBtn menuBtn ${isMenuOpen ? "open" : ""}`}
+          className={`headerBtn menuBtn ${ios ? "no-export" : ""} ${isMenuOpen ? "open" : ""}`}
           onClick={menuClick}
           aria-label="Open menu"
           aria-expanded={isMenuOpen}

@@ -4,11 +4,19 @@
 /* ---------------- Phone presets ---------------- */
 
 export const PRESETS = Object.freeze({
-  pixel8pro: { id: "pixel8pro", label: "Pixel 8 Pro" },
-  pocox7: { id: "pocox7", label: "Poco X7 5G" },
+  pixel8pro: { id: "pixel8pro", label: "Pixel 8 Pro", os: "android" },
+  pocox7: { id: "pocox7", label: "Poco X7 5G", os: "android" },
+  // Same phone, two WhatsApp designs: the solid bars most people still have
+  // and the Liquid Glass one that is rolling out during 2026.
+  iphone: { id: "iphone", label: "iPhone", os: "ios" },
+  iphoneglass: { id: "iphoneglass", label: "iPhone (Liquid Glass)", os: "ios", glass: true },
 });
 export const PRESET_IDS = Object.keys(PRESETS);
 export const DEFAULT_PRESET = "pixel8pro";
+
+/** iPhone presets change the whole chat (bubbles, header, composer), not just the status bar. */
+export const isIos = (preset) => PRESETS[preset]?.os === "ios";
+export const isGlass = (preset) => PRESETS[preset]?.glass === true;
 
 export const pad2 = (n) => String(n).padStart(2, "0");
 
@@ -128,6 +136,18 @@ export const isGroupStart = (list, index) => {
   if (types.includes("call") || types.includes("date")) return true;
   return isSelf(prev) !== isSelf(cur);
 };
+
+/*
+ * iPhone grouping: the tail sits on the last bubble of a group, and call cards
+ * join the group of the person who called.
+ */
+const sameIosGroup = (a, b) =>
+  Boolean(a && b) &&
+  messageType(a) !== "date" &&
+  messageType(b) !== "date" &&
+  isSelf(a) === isSelf(b);
+export const isIosGroupStart = (list, index) => !sameIosGroup(list[index - 1], list[index]);
+export const isIosGroupEnd = (list, index) => !sameIosGroup(list[index], list[index + 1]);
 
 /** Call cards and date dividers can never carry the "Diteruskan" label. */
 export const canForward = (message) => {
@@ -484,6 +504,10 @@ const MONTHS_ID = [
   "Juli", "Agustus", "September", "Oktober", "November", "Desember",
 ];
 
+const MONTHS_SHORT_ID = [
+  "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
+];
+
 /**
  * Date divider label like WhatsApp in Indonesian: "Hari ini", "Kemarin", the
  * weekday within the last week, otherwise the full date ("21 November 2026").
@@ -497,6 +521,19 @@ export const dateLabel = (iso, today = isoDate()) => {
   const d = new Date(n * 86400000);
   if (diff > 1 && diff < 7) return DAYS_ID[d.getUTCDay()];
   return `${d.getUTCDate()} ${MONTHS_ID[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+};
+
+/**
+ * WhatsApp on iPhone shortens older dates: "Sen, 30 Nov", with the year added
+ * when it is not the current one.
+ */
+export const iosDateLabel = (iso, today = isoDate()) => {
+  const n = dayNumber(iso);
+  const diff = dayNumber(today) - n;
+  if (!Number.isFinite(n) || (diff >= 0 && diff < 7)) return dateLabel(iso, today);
+  const d = new Date(n * 86400000);
+  const label = `${DAYS_ID[d.getUTCDay()].slice(0, 3)}, ${d.getUTCDate()} ${MONTHS_SHORT_ID[d.getUTCMonth()]}`;
+  return iso.slice(0, 4) === today.slice(0, 4) ? label : `${label} ${iso.slice(0, 4)}`;
 };
 
 /**

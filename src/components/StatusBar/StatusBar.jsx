@@ -1,5 +1,5 @@
 import React from "react";
-import { NETWORKS, batteryFill, batteryLook, formatClock, signalBars } from "../../model";
+import { NETWORKS, batteryFill, batteryLook, displayTime, formatClock, isIos, signalBars } from "../../model";
 import "./index.css";
 
 /*
@@ -11,6 +11,9 @@ import "./index.css";
  * pocox7: HyperOS-style (assumed, no reference screenshot): bold clock, thin
  *   square signal bars, light Wi-Fi arcs and an outlined battery with the
  *   percentage beside it.
+ * iphone: matches the attached iPhone screenshots: semibold clock with a dot,
+ *   four rounded bars, solid Wi-Fi fan and a pill battery with the number
+ *   inside. "LTE" / "5G" replaces the Wi-Fi fan, right of the bars.
  *
  * The clock and battery are buttons for editing, styled to look like plain
  * status bar text (no border, caret or focus ring in exports).
@@ -164,16 +167,103 @@ const PocoBattery = ({ level, mode }) => {
   );
 };
 
+/* ---------- iPhone ---------- */
+
+const IosSignal = ({ bars = 4 }) => (
+  <svg className="sbSignal" viewBox="0 0 38 24" aria-hidden="true" data-bars={bars}>
+    {[
+      [0, 15],
+      [10.3, 10.5],
+      [20.6, 5.5],
+      [30.9, 0],
+    ].map(([x, y], i) => (
+      <rect
+        key={x}
+        x={x}
+        y={y}
+        width="6.6"
+        height={24 - y}
+        rx="2"
+        fill="currentColor"
+        className={i < bars ? "lit" : "unlit"}
+      />
+    ))}
+  </svg>
+);
+
+const IosWifi = () => (
+  <svg className="sbWifi" viewBox="0 0 34 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" strokeWidth="4.6">
+      <path d="M2 9.4a21.4 21.4 0 0 1 30 0" />
+      <path d="M7.7 15.2a13.3 13.3 0 0 1 18.6 0" />
+    </g>
+    <path d="M17 23.6l-4.7-4.8a6.7 6.7 0 0 1 9.4 0Z" fill="currentColor" />
+  </svg>
+);
+
+const IosBattery = ({ level, mode }) => {
+  const look = batteryLook(level, mode);
+  return (
+    <span className={`ioBatteryWrap look-${look}`} data-look={look}>
+      <span className="ioBattery" data-digits={String(level).length}>
+        <span className="ioBatteryClip">
+          <span className="ioBatteryFill" style={{ width: `${batteryFill(level) * 100}%` }} />
+        </span>
+        <span className="ioBatteryNum">{level}</span>
+        {look === "charging" && <Bolt className="sbBolt" />}
+      </span>
+    </span>
+  );
+};
+
+/** Battery icon that belongs to a preset (also used by the battery dialog). */
+export const PresetBattery = ({ preset, ...props }) => {
+  if (isIos(preset)) return <IosBattery {...props} />;
+  return preset === "pocox7" ? <PocoBattery {...props} /> : <PixelBattery {...props} />;
+};
+
+/** CSS class with the sizes of a preset's status bar. */
+export const statusBarClass = (preset) =>
+  `sb-${isIos(preset) ? "iphone" : preset === "pocox7" ? "pocox7" : "pixel8pro"}`;
+
+const NetworkIcons = ({ preset, badge, bars }) => {
+  if (isIos(preset)) {
+    return (
+      <>
+        <IosSignal bars={bars} />
+        {badge ? <span className="sbBadge">{badge}</span> : <IosWifi />}
+      </>
+    );
+  }
+  if (preset === "pocox7") {
+    return (
+      <>
+        {badge && <span className="sbBadge">{badge}</span>}
+        <PocoSignal bars={bars} />
+        {!badge && <PocoWifi />}
+      </>
+    );
+  }
+  return (
+    <>
+      {badge && <PixelBadge badge={badge} />}
+      <PixelSignal bars={bars} />
+      {!badge && <PixelWifi />}
+    </>
+  );
+};
+
 const StatusBar = ({ settings, onClockClick, onBatteryClick, onNetworkClick }) => {
   const { preset, hour, minute, battery, batteryMode } = settings;
-  const time = formatClock(hour, minute);
-  const pixel = preset !== "pocox7";
+  const clock = formatClock(hour, minute);
+  // iPhones set to Indonesian write 13.52, not 13:52.
+  const time = isIos(preset) ? displayTime(clock) : clock;
   const network = NETWORKS[settings.network] ? settings.network : "wifi";
   const { badge, label } = NETWORKS[network];
   const bars = signalBars(settings.signal);
   const look = batteryLook(battery, batteryMode);
   return (
-    <div className={`statusBar sb-${pixel ? "pixel8pro" : "pocox7"}`} data-preset={preset}>
+    <div className={`statusBar ${statusBarClass(preset)}`} data-preset={preset}>
       <button
         type="button"
         className="sbTime"
@@ -192,10 +282,7 @@ const StatusBar = ({ settings, onClockClick, onBatteryClick, onNetworkClick }) =
           aria-label={`Network ${label}, signal ${bars} of 4. Click to change.`}
           title="Click to change Wi-Fi / LTE / 5G and signal strength"
         >
-          {badge &&
-            (pixel ? <PixelBadge badge={badge} /> : <span className="sbBadge">{badge}</span>)}
-          {pixel ? <PixelSignal bars={bars} /> : <PocoSignal bars={bars} />}
-          {!badge && (pixel ? <PixelWifi /> : <PocoWifi />)}
+          <NetworkIcons preset={preset} badge={badge} bars={bars} />
         </button>
         <button
           type="button"
@@ -204,11 +291,7 @@ const StatusBar = ({ settings, onClockClick, onBatteryClick, onNetworkClick }) =
           aria-label={`Battery ${battery}%${look === "normal" ? "" : `, ${look}`}. Click to change.`}
           title="Click to change the battery level and charging state"
         >
-          {pixel ? (
-            <PixelBattery level={battery} mode={batteryMode} />
-          ) : (
-            <PocoBattery level={battery} mode={batteryMode} />
-          )}
+          <PresetBattery preset={preset} level={battery} mode={batteryMode} />
         </button>
       </div>
     </div>
@@ -217,10 +300,9 @@ const StatusBar = ({ settings, onClockClick, onBatteryClick, onNetworkClick }) =
 
 /** Gesture navigation handle at the bottom of the screen. */
 export const NavHandle = ({ preset }) => (
-  <div className={`navHandle nh-${preset === "pocox7" ? "pocox7" : "pixel8pro"}`} aria-hidden="true">
+  <div className={`navHandle ${statusBarClass(preset).replace("sb-", "nh-")}`} aria-hidden="true">
     <span />
   </div>
 );
 
-export { PixelBattery, PocoBattery };
 export default StatusBar;

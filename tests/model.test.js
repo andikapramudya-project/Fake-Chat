@@ -49,6 +49,11 @@ import {
   soundFor,
   waveformBars,
   withPreset,
+  iosDateLabel,
+  isGlass,
+  isIos,
+  isIosGroupEnd,
+  isIosGroupStart,
 } from "../src/model.js";
 
 test("clock edges 00:00 and 23:59 use 24-hour HH:mm", () => {
@@ -341,4 +346,38 @@ test("not downloaded photos and voice notes, file size and transcript", () => {
   assert.equal(voiceTranscript(text), "");
   assert.equal(displayDuration(4), "0.04");
   assert.equal(displayDuration(725), "12.05");
+});
+
+test("iPhone presets keep settings and are recognised", () => {
+  const start = defaultPhoneSettings(new Date(2026, 0, 1, 9, 5));
+  for (const id of ["iphone", "iphoneglass"]) {
+    assert.deepEqual({ ...withPreset(start, id), preset: start.preset }, start);
+    assert.equal(isIos(id), true);
+  }
+  assert.equal(isIos("pixel8pro"), false);
+  assert.equal(isGlass("iphone"), false);
+  assert.equal(isGlass("iphoneglass"), true);
+});
+
+test("iPhone groups end with the tail, and calls join the caller's group", () => {
+  const list = [
+    { type: "text", self: false },
+    { type: "call", call: { direction: "incoming" } },
+    { type: "call", call: { direction: "outgoing" } },
+    { type: "text", self: true },
+    { type: "date", date: "2026-11-30" },
+    { type: "text", self: true },
+  ];
+  const marks = (fn) => [0, 1, 2, 3, 5].map((i) => fn(list, i));
+  assert.deepEqual(marks(isIosGroupStart), [true, false, true, false, true]);
+  assert.deepEqual(marks(isIosGroupEnd), [false, true, false, true, true]);
+});
+
+test("iPhone date labels are short, with the year only when it differs", () => {
+  const today = "2026-12-22";
+  assert.equal(iosDateLabel("2026-12-22", today), "Hari ini");
+  assert.equal(iosDateLabel("2026-12-21", today), "Kemarin");
+  assert.equal(iosDateLabel("2026-12-18", today), "Jumat");
+  assert.equal(iosDateLabel("2026-11-30", today), "Sen, 30 Nov");
+  assert.equal(iosDateLabel("2025-11-30", today), "Min, 30 Nov 2025");
 });

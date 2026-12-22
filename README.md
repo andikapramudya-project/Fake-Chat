@@ -30,7 +30,7 @@ Semua proses berjalan di browser, tanpa akun dan tanpa server.
 | | |
 | --- | --- |
 | **Pesan lengkap** | Teks, foto, pesan suara dengan transkripsi, kartu panggilan, pesan diteruskan, dan pesan yang dihapus. |
-| **Ponsel yang meyakinkan** | Status bar **Pixel 8 Pro** atau **Poco X7 5G** dengan jam, baterai, jaringan, dan sinyal yang bisa diatur. |
+| **Ponsel yang meyakinkan** | Gaya **Pixel 8 Pro**, **Poco X7 5G**, **iPhone**, atau **iPhone (Liquid Glass)** dengan jam, baterai, jaringan, dan sinyal yang bisa diatur. |
 | **Ekspor langsung** | Screenshot PNG atau video 30 fps dengan suara pesan, tanpa kontrol editor. |
 | **Privat** | Berjalan di browser. Tidak ada akun, database, atau analitik. |
 
@@ -65,6 +65,18 @@ Semua contoh di bawah memakai nama dan percakapan fiktif.
     <td>Panggilan tak terjawab, pesan yang dihapus, serta pesan suara diteruskan dengan transkripsi.</td>
     <td>Baterai mengisi 82%, sinyal 5G, foto diteruskan yang belum diunduh, dan panggilan video.</td>
   </tr>
+  <tr>
+    <th>Ponsel · gaya iPhone</th>
+    <th>Ponsel · gaya iPhone (Liquid Glass)</th>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/preview/iphone.jpg" alt="Tampilan gaya iPhone dengan ekor gelembung di bawah, kartu panggilan video, foto, dan pesan suara" width="300"></td>
+    <td align="center"><img src="docs/preview/iphone-glass.jpg" alt="Tampilan gaya iPhone Liquid Glass dengan header tembus pandang dan kolom ketik melayang" width="300"></td>
+  </tr>
+  <tr>
+    <td>Header dan kolom ketik solid, tombol <b>+</b>, serta kartu panggilan berbingkai.</td>
+    <td>Desain 2026: tombol kaca di header dan kolom ketik yang melayang di atas chat.</td>
+  </tr>
 </table>
 
 **Desktop.** Di layar lebar, aplikasi menampilkan bingkai ponsel 9:16 di tengah layar,
@@ -96,7 +108,9 @@ sehingga hasil ekspor tetap berproporsi ponsel.
 - Mode header **telepon saja (▾)** seperti chat bisnis.
 
 **Status bar ponsel**
-- Dua gaya: **Pixel 8 Pro** dan **Poco X7 5G**.
+- Gaya Android: **Pixel 8 Pro** dan **Poco X7 5G**.
+- Gaya iPhone: **iPhone** dan **iPhone (Liquid Glass)**. Seluruh tampilan chat ikut berubah,
+  bukan hanya status bar.
 - Jam 24 jam yang bisa diatur, tidak berjalan sendiri.
 - Baterai 0–100% dengan mode **Normal**, **Charging**, atau **Low**.
 - Jaringan **Wi-Fi**, **LTE**, atau **5G** dengan 1–4 batang sinyal.
@@ -163,7 +177,7 @@ Buka alamat yang ditampilkan Vite, biasanya `http://localhost:3000`.
 
 | Kebutuhan | Langkah |
 | --- | --- |
-| Memilih gaya ponsel | Menu **⋮ → Pixel 8 Pro** atau **Poco X7 5G**. |
+| Memilih gaya ponsel | Menu **⋮ → Pixel 8 Pro**, **Poco X7 5G**, **iPhone**, atau **iPhone (Liquid Glass)**. |
 | Mengubah jam status bar | Klik jam, isi jam (00–23) dan menit (00–59), lalu **Save clock**. |
 | Mengubah baterai | Klik ikon baterai, isi 0–100, pilih **Normal**, **Charging**, atau **Low (red)**, lalu **Save battery**. |
 | Mengubah jaringan | Klik ikon sinyal, pilih **Wi-Fi**, **LTE**, atau **5G** dan jumlah batang, lalu **Save network**. |
@@ -188,7 +202,13 @@ Buka alamat yang ditampilkan Vite, biasanya `http://localhost:3000`.
 - **Pixel 8 Pro** mengikuti resolusi 1008×2244 (mode FHD+): baterai pil dengan angka di dalam.
 - **Poco X7 5G** memakai asumsi gaya HyperOS: jam tebal, sinyal tipis, baterai garis luar
   dengan persentase di samping.
-- Font asli perangkat (Google Sans, MiSans) tidak disertakan; keduanya memakai Roboto.
+- **iPhone** diukur dari screenshot iPhone: jam dengan titik (13.52), ekor gelembung di bawah,
+  kartu panggilan berbingkai, tombol **+**, dan tanpa titik tiga. Titik tiga tetap terlihat di
+  editor sebagai tombol menu, tetapi tidak ikut diekspor.
+- **iPhone (Liquid Glass)** mengikuti desain WhatsApp iOS yang diluncurkan bertahap sepanjang 2026:
+  header tembus pandang dan kolom ketik melayang di atas percakapan.
+- Font asli perangkat (Google Sans, MiSans, SF Pro) tidak disertakan. Gaya Android memakai Roboto;
+  gaya iPhone memakai SF Pro bila dibuka di perangkat Apple, selain itu Inter.
 - Lubang kamera tidak digambar.
 
 </details>

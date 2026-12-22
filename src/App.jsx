@@ -2,7 +2,7 @@ import { createContext, useEffect, useRef, useState } from "react";
 import "./App.css";
 
 import { playMessageSound } from "./sounds";
-import { DEFAULT_AVATAR_COLOR, defaultPhoneSettings, isoDate, soundFor } from "./model";
+import { DEFAULT_AVATAR_COLOR, defaultPhoneSettings, isGlass, isIos, isoDate, soundFor } from "./model";
 import ChatScreen from "./components/ChatScreen/ChatScreen";
 import Loading from "./components/Loading/Loading";
 import Menu from "./components/Menu/Menu";
@@ -121,7 +121,9 @@ function App() {
         {showLoading && <Loading />}
         <Menu />
         {dialog && <Dialogs />}
-        <div className="phone" ref={appRef} inert={operation ? true : undefined}>
+        <div className={`phone ${isIos(phone.preset) ? "ios" : ""} ${isGlass(phone.preset) ? "glass" : ""}`}
+          ref={appRef} inert={operation ? true : undefined}
+        >
           <StatusBar
             settings={phone}
             onClockClick={() => openDialog({ kind: "clock" })}
