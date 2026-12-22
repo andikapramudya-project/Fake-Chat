@@ -1,0 +1,746 @@
+/*
+ * WhatsApp for iPhone, dark theme. Everything here is scoped to .phone.ios, so
+ * the Android presets are untouched.
+ *
+ * Measured from an iPhone screenshot of 740×1600 px (1 px = 0.0625vh,
+ * 1 pt ≈ 0.117vh). SF Pro may not be bundled, so Apple devices use their own
+ * copy and every other device falls back to Inter, the closest open font.
+ */
+
+.phone.ios {
+  --wa-bg: #060606;
+  --wa-header: #111111;
+  --wa-in: #242626;
+  --wa-out: #154d37;
+  --wa-input: #2a2a2a;
+  --wa-chip: #171717;
+  --wa-text: #ffffff;
+  --wa-muted: #9b9b9d;
+  --wa-missed: #ff4e61;
+  --ios-meta: rgba(255, 255, 255, 0.58);
+  position: relative;
+  font-family: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+}
+
+/* ---------- Status bar ---------- */
+
+.sb-iphone {
+  height: 5.5vh;
+  padding: 0 3.4vh 0 5.6vh;
+}
+
+.sb-iphone .sbTime {
+  font-size: 1.86vh;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sb-iphone .sbIcons,
+.sb-iphone .sbNetworkBtn {
+  gap: 0.75vh;
+}
+
+.sb-iphone .sbSignal {
+  width: 2.35vh;
+  height: 1.48vh;
+}
+
+.sb-iphone .sbWifi {
+  width: 2.1vh;
+  height: 1.48vh;
+}
+
+.sb-iphone .sbBadge {
+  font-size: 1.68vh;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.ioBatteryWrap {
+  display: flex;
+  padding-right: 0.32vh;
+}
+
+.ioBattery {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1vh;
+  height: 1.62vh;
+  border-radius: 0.52vh;
+  background: #8b8b8d;
+  color: #0c0c0c;
+}
+
+.ioBattery::after {
+  content: "";
+  position: absolute;
+  right: -0.3vh;
+  top: 50%;
+  width: 0.18vh;
+  height: 0.55vh;
+  transform: translateY(-50%);
+  border-radius: 0 0.2vh 0.2vh 0;
+  background: #8b8b8d;
+}
+
+.ioBatteryClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.ioBatteryFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #ffffff;
+}
+
+.ioBatteryNum {
+  position: relative;
+  font-size: 1.36vh;
+  font-weight: 700;
+  line-height: 1;
+  text-box: trim-both cap alphabetic;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.ioBattery[data-digits="3"] .ioBatteryNum {
+  font-size: 1.18vh;
+}
+
+/* The bolt sits inside the pill, right of the number. */
+.look-charging .ioBattery,
+.look-low .ioBattery {
+  color: #ffffff;
+}
+.look-charging .ioBatteryFill {
+  background: #30d158;
+}
+.look-low .ioBatteryFill {
+  background: #ff3b30;
+}
+.ioBattery .sbBolt {
+  position: relative;
+  width: 0.72vh;
+  height: 1.05vh;
+  margin-left: 0.12vh;
+}
+.look-charging .ioBattery[data-digits="3"] .ioBatteryNum {
+  font-size: 1.05vh;
+}
+
+/* ---------- Header ---------- */
+
+.ios .appBar {
+  height: 4.3vh;
+  border-bottom: 0;
+  align-items: center;
+}
+
+.ios .arrow {
+  width: 1.3vh;
+  height: 2.15vh;
+  margin: 0 3.8vh 0 1.4vh;
+}
+
+.ios .ppLabel,
+.ios .ppImage {
+  width: 3.9vh;
+  height: 3.9vh;
+}
+
+.ios .nameBlock {
+  margin-left: 1.2vh;
+}
+
+.ios .nickname {
+  font-size: 1.78vh;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.ios .contactStatus {
+  font-size: 1.36vh;
+  line-height: 1.25;
+}
+
+.ios .appBarRight {
+  gap: 0;
+  /* Exports drop the ⋮, so the call icons close up to the right edge. */
+  justify-content: flex-end;
+  padding-right: 1.6vh;
+}
+
+.ios .headerCalls {
+  display: flex;
+  align-items: center;
+}
+
+.ios .headerBtn {
+  width: 4.55vh;
+  height: 4.2vh;
+}
+
+.ios .videoIcon {
+  width: 2.9vh;
+  height: 1.95vh;
+}
+
+.ios .callIcon {
+  width: 2.5vh;
+  height: 2.5vh;
+}
+
+.ios .callCombo {
+  margin-right: 0;
+}
+
+.ios .callComboCaret {
+  width: 2.2vh;
+  margin-left: -0.8vh;
+}
+
+/* Editor-only ⋮, hidden in exports. */
+.ios .menuBtn {
+  width: 3vh;
+  margin-right: -1.2vh;
+}
+
+/* ---------- Wallpaper and date ---------- */
+
+.ios .wallpaper {
+  opacity: 0.62;
+  filter: grayscale(1);
+}
+
+.ios .dayChip {
+  min-width: 10.2vh;
+  padding: 0.42vh 1vh;
+  border-radius: 1.4vh;
+  color: var(--wa-text);
+  font-size: 1.36vh;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* ---------- Bubbles ---------- */
+
+.ios .message {
+  margin: 0.5vh 1.8vh;
+  padding: 0.86vh 1.3vh 0.9vh;
+  max-width: 75.6%;
+  border-radius: 2.05vh;
+  font-size: 1.86vh;
+  line-height: 1.277;
+  letter-spacing: -0.02em;
+  box-shadow: none;
+}
+
+.ios .message.mr {
+  margin-left: auto;
+}
+
+.ios .message.first {
+  margin-top: 1.44vh;
+}
+
+.ios .dayChip + .message.first {
+  margin-top: 0.9vh;
+}
+
+/* No Android tail at the top. */
+.ios .message.first::before {
+  display: none;
+}
+
+.iosTail {
+  position: absolute;
+  right: -0.62vh;
+  bottom: 0;
+  width: 1.375vh;
+  height: 1.75vh;
+  color: var(--wa-out);
+  pointer-events: none;
+}
+
+.ml .iosTail {
+  right: auto;
+  left: -0.62vh;
+  color: var(--wa-in);
+  transform: scaleX(-1);
+}
+
+.ios .meta {
+  position: relative;
+  top: 0.25vh;
+  margin: 0.75vh 0 -0.32vh 1.45vh;
+  gap: 0.35vh;
+  font-size: 1.3vh;
+  letter-spacing: 0;
+  color: var(--ios-meta);
+}
+
+.ios .ticks {
+  width: 1.72vh;
+  height: 1.18vh;
+}
+
+.ios .messageText {
+  position: relative;
+}
+
+.ios .forwarded {
+  gap: 0.55vh;
+  margin: 0 0 0.05vh;
+  font-size: 1.42vh;
+  color: var(--ios-meta);
+}
+
+.ios .forwardedIcon {
+  width: 1.4vh;
+  height: 1.2vh;
+  color: var(--ios-meta);
+}
+
+.ios .fwdButton {
+  width: 3.45vh;
+  height: 3.45vh;
+  background: #737577;
+}
+
+.ios .fwdButtonIcon {
+  width: 1.75vh;
+  height: 1.5vh;
+}
+
+.ios .mr .fwdButton {
+  left: -4.4vh;
+}
+
+.ios .ml .fwdButton {
+  right: -4.4vh;
+}
+
+/* Photos: frameless with the bubble's round corners. */
+.ios .imageMsg {
+  padding: 0;
+}
+
+.ios .photoMeta {
+  left: auto;
+  width: 20vh;
+  max-width: 100%;
+  padding: 0 1.3vh 0.85vh;
+  /* The shade only covers the corner behind the time. */
+  background: radial-gradient(ellipse at 100% 100%, rgba(0, 0, 0, 0.62), transparent 70%);
+}
+
+.ios .photoMeta .meta,
+.ios .voiceInfo .meta,
+.ios .callMsg .meta {
+  top: 0;
+  margin: 0;
+}
+
+.ios .caption {
+  padding: 0.7vh 1.3vh 0.9vh;
+}
+
+.ios .imageMsg .forwarded {
+  padding: 0.8vh 1.3vh 0.6vh;
+}
+
+/* ---------- Call cards ---------- */
+
+/* A lighter rim around a darker panel, with a near-black round badge. */
+.ios .callMsg {
+  max-width: 82%;
+  padding: 0.42vh;
+}
+
+.ios .callEdit {
+  gap: 1vh;
+  padding: 0.95vh 1.2vh 0.95vh 0.95vh;
+  border-radius: 1.65vh;
+}
+
+.ios .ml .callEdit,
+.ios .callMsg.ml .callEdit {
+  --call-panel: #1d1d1d;
+}
+
+.ios .callMsg.mr .callEdit {
+  --call-panel: #123a2b;
+}
+
+.ios .callBadge,
+.ios .ml .callBadge {
+  --call-cut: #111111;
+  width: 5.1vh;
+  height: 5.1vh;
+  background: #111111;
+}
+
+.ios .mr .callBadge {
+  --call-cut: #0a2319;
+  background: #0a2319;
+}
+
+.ios .callGlyph {
+  width: 2.7vh;
+  height: 2.7vh;
+  color: #ffffff;
+}
+
+.ios .missed .callGlyph {
+  color: var(--wa-missed);
+}
+
+.ios .callTitle {
+  font-size: 1.76vh;
+  font-weight: 600;
+}
+
+.ios .callDetail {
+  font-size: 1.7vh;
+  color: var(--ios-meta);
+}
+
+.ios .callDetailRow {
+  gap: 1.5vh;
+}
+
+.ios .callMsg .meta {
+  margin: 0 0 -0.45vh auto;
+  font-size: 1.38vh;
+}
+
+/* ---------- Voice messages ---------- */
+
+.ios .voiceMsg {
+  width: 75.6%;
+  padding: 0.9vh 1.3vh 0.85vh 1vh;
+}
+
+/* On iPhone the photo of a received voice note is on the right. */
+.ios .ml .voiceAvatar,
+.ios .voiceMsg.ml .voiceAvatar {
+  order: 3;
+  margin-left: 1.3vh;
+}
+
+.ios .voiceMsg.ml .voiceMic {
+  right: auto;
+  left: -0.55vh;
+}
+
+.ios .voiceMsg.ml .voicePlay {
+  margin-left: 0.3vh;
+}
+
+.ios .voiceAvatar {
+  width: 4.9vh;
+  height: 4.9vh;
+}
+
+.ios .voicePlay {
+  margin-left: 1.3vh;
+  color: #ffffff;
+}
+
+.ios .voiceBar {
+  width: 0.24vh;
+}
+
+.ios .voiceDuration {
+  font-size: 1.3vh;
+  color: var(--ios-meta);
+}
+
+.ios .deletedMsg .meta {
+  margin: 0.5vh 0 -0.25vh 0.7vh;
+}
+
+/* ---------- Composer ---------- */
+
+.ios .chatBar {
+  align-items: flex-end;
+  gap: 0;
+  padding: 1vh 1vh 0;
+  background: #121212;
+}
+
+.ios .senderToggle {
+  height: 3.45vh;
+  width: 7vh;
+  font-size: 1.36vh;
+}
+
+.ios .barBtn .barIcon {
+  margin: 0;
+  color: var(--wa-text);
+}
+
+.ios .iosPlus,
+.ios .iosCamera {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  height: 3.45vh;
+  color: var(--wa-text);
+}
+
+.ios .iosPlus {
+  width: 4vh;
+  margin-left: -0.45vh;
+}
+
+.ios .iosPlus .barIcon {
+  width: 2.1vh;
+  height: 2.1vh;
+}
+
+.ios .iosCamera {
+  width: 6.05vh;
+}
+
+.ios .iosCamera .barIcon {
+  width: 2.5vh;
+  height: 2vh;
+}
+
+.ios .chatInput {
+  min-height: 3.3vh;
+  margin: 0.08vh 0;
+  padding: 0 1.2vh;
+  border-radius: 1.65vh;
+  box-shadow: inset 0 0 0 0.07vh rgba(255, 255, 255, 0.06);
+}
+
+.ios .chatBox {
+  margin: 0 0.6vh 0 0;
+  padding: 0.48vh 0;
+  font-size: 1.82vh;
+  line-height: 1.28;
+}
+
+.ios .stickerIcon {
+  width: 1.95vh;
+  height: 1.95vh;
+  margin: 0 0 0.68vh;
+  color: var(--wa-text);
+}
+
+.ios .sendBtn {
+  width: 3.45vh;
+  height: 3.45vh;
+  margin-left: 0;
+}
+
+.ios .iosPlus ~ .chatInput + .sendBtn {
+  margin-left: 1vh;
+}
+
+.ios .micIcon {
+  width: 2.25vh;
+  height: 2.25vh;
+}
+
+.ios .sendIcon {
+  width: 1.9vh;
+  height: 1.9vh;
+}
+
+.ios .recPanel {
+  border-radius: 2.4vh;
+}
+
+.nh-iphone {
+  height: 4.45vh;
+  background: #121212;
+  align-items: end;
+  padding-bottom: 0.9vh;
+}
+
+.nh-iphone span {
+  width: 16.5vh;
+  height: 0.5vh;
+  background: #ffffff;
+}
+
+/* ---------- Liquid Glass ---------- */
+
+/*
+ * The 2026 design (WhatsApp for iOS 26.35.72 and later): messages scroll
+ * behind a see-through header and a composer that floats above the chat.
+ * Proportions follow the dark screenshots published by WABetaInfo.
+ */
+.phone.glass {
+  --wa-header: transparent;
+  --glass: rgba(44, 46, 46, 0.62);
+  --glass-edge: inset 0 0 0 0.08vh rgba(255, 255, 255, 0.13),
+    inset 0 0.12vh 0.1vh -0.04vh rgba(255, 255, 255, 0.28);
+  --glass-top: 12vh;
+  --glass-bottom: 9.8vh;
+}
+
+.glass .statusBar,
+.glass .appBar {
+  position: relative;
+  z-index: 2;
+}
+
+.glass .appBar {
+  height: 5.4vh;
+}
+
+.glass .chatScreen {
+  position: absolute;
+  inset: 0;
+}
+
+.glass .chatMessages {
+  position: absolute;
+  inset: 0;
+}
+
+.glass .chatInner {
+  padding: var(--glass-top) 0 var(--glass-bottom);
+}
+
+.glass .message,
+.glass .dayChip {
+  scroll-margin-bottom: var(--glass-bottom);
+}
+
+/* Fade that keeps the header readable while messages pass behind them. */
+.glass .chatScreen::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 13vh;
+  z-index: 1;
+  background: linear-gradient(rgba(10, 10, 10, 0.92) 35%, rgba(10, 10, 10, 0));
+  pointer-events: none;
+}
+
+.glass .backBtn,
+.glass .headerCalls,
+.glass .iosPlus,
+.glass .iosCamera,
+.glass .chatInput,
+.glass .recPanel {
+  background: var(--glass);
+  box-shadow: var(--glass-edge);
+  -webkit-backdrop-filter: blur(1.4vh) saturate(1.5);
+  backdrop-filter: blur(1.4vh) saturate(1.5);
+}
+
+.glass .backBtn {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 4.7vh;
+  height: 4.7vh;
+  margin: 0 1vh 0 1.9vh;
+  border-radius: 50%;
+}
+
+.glass .arrow {
+  width: 1.25vh;
+  height: 2.05vh;
+  margin: 0 0.3vh 0 0;
+}
+
+.glass .ppLabel,
+.glass .ppImage {
+  width: 4.25vh;
+  height: 4.25vh;
+}
+
+.glass .nameBlock {
+  margin-left: 1vh;
+}
+
+.glass .contactStatus {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.glass .headerCalls {
+  height: 4.7vh;
+  padding: 0 0.5vh;
+  border-radius: 2.35vh;
+}
+
+.glass .headerBtn {
+  width: 5vh;
+}
+
+.glass .appBarRight {
+  padding-right: 1.9vh;
+}
+
+.glass .chatBar {
+  position: relative;
+  z-index: 2;
+  gap: 0.8vh;
+  margin-bottom: 4.35vh;
+  padding: 0 1.5vh;
+  background: none;
+}
+
+.glass .iosPlus,
+.glass .iosCamera,
+.glass .sendBtn {
+  width: 4.35vh;
+  height: 4.35vh;
+  margin: 0;
+  border-radius: 50%;
+}
+
+.glass .chatBar .sendBtn {
+  margin: 0;
+}
+
+.glass .senderToggle {
+  height: 4.35vh;
+}
+
+.glass .chatInput {
+  min-height: 4.35vh;
+  margin: 0;
+  padding: 0 1.4vh 0 1.6vh;
+  border-radius: 2.17vh;
+}
+
+.glass .chatBox {
+  padding: 1vh 0;
+}
+
+.glass .stickerIcon {
+  width: 2.2vh;
+  height: 2.2vh;
+  margin-bottom: 1.07vh;
+}
+
+.glass .themRecording {
+  position: relative;
+  z-index: 2;
+}
+
+.glass .chatScreen:has(.recordingBar) {
+  --glass-bottom: 17.5vh;
+}
+
+.glass .nh-iphone {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 2.6vh;
+  background: none;
+  pointer-events: none;
+}

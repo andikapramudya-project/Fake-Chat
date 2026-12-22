@@ -16,18 +16,22 @@ export const nowTime = () =>
 // out of screenshots and videos.
 const exportFilter = (node) => !node.classList?.contains("no-export");
 
-// Font CSS is embedded once and reused, so Roboto shows up in exports
+// Font CSS is embedded once and reused, so the fonts show up in exports
 // without re-downloading it for every video frame.
-let fontEmbedCSS;
+// Each phone style has its own font, so the CSS is kept per font family.
+const fontCSS = new Map();
 export const exportOptions = async (node, extra = {}) => {
   await document.fonts.ready;
   await Promise.all([...node.querySelectorAll("img")].map((img) => img.decode()));
+  const family = getComputedStyle(node).fontFamily;
+  let fontEmbedCSS = fontCSS.get(family);
   if (fontEmbedCSS === undefined) {
     try {
       fontEmbedCSS = await getFontEmbedCSS(node);
     } catch {
       fontEmbedCSS = "";
     }
+    fontCSS.set(family, fontEmbedCSS);
   }
   return { filter: exportFilter, fontEmbedCSS, ...extra };
 };

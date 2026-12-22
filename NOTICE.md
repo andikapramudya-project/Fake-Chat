@@ -27,6 +27,8 @@ Tidak ada lisensi baru yang diterapkan pada seluruh kode awal.
 - html-to-image: kontributor proyek; MIT.
 - Mediabunny: kontributor proyek; MPL-2.0.
 - Roboto: The Roboto Project Authors; SIL Open Font License 1.1.
+- Inter: The Inter Project Authors; SIL Open Font License 1.1. Dipakai di gaya iPhone sebagai
+  pengganti SF Pro, yang tidak boleh didistribusikan ulang.
 - `src/components/Icons.jsx` memuat sebagian ikon Material Icons (Apache-2.0), yaitu
   titik tiga dan kirim; pertahankan atribusinya. Ikon header, composer, perekaman, dan
   status bar digambar ulang sebagai SVG lokal untuk proyek ini dengan mencocokkan bentuk

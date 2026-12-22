@@ -245,3 +245,83 @@ export const DownloadIcon = (p) => (
     <path d="M12 3.6v11M7.4 10.2 12 14.8l4.6-4.6M4.2 15.4v3.2a1.6 1.6 0 0 0 1.6 1.6h12.4a1.6 1.6 0 0 0 1.6-1.6v-3.2" />
   </Line>
 );
+
+/* ---------- iPhone ---------- */
+
+// Thin outline icons of WhatsApp for iPhone, drawn from the iPhone screenshots.
+export const IosBackIcon = (p) => (
+  <svg viewBox="0 0 12 20" aria-hidden="true" focusable="false" {...p}>
+    <path
+      d="M10.2 1.8 2 10l8.2 8.2"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const IosVideoIcon = (p) => (
+  <svg viewBox="0 0 46 31" aria-hidden="true" focusable="false" {...p}>
+    <g fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round">
+      <rect x="1.4" y="1.4" width="31" height="28.2" rx="6.4" />
+      <path d="M32.6 12.4 43 4.6c.8-.6 1.6-.2 1.6.7v20.4c0 .9-.8 1.3-1.6.7l-10.4-7.8" />
+    </g>
+  </svg>
+);
+
+export const IosCallIcon = (p) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...p}>
+    <path
+      d="M7.9 2.6 9.8 6.7c.4.8.2 1.6-.4 2.2L8.1 10.2c-.4.4-.5.9-.2 1.4 1 1.9 2.6 3.5 4.5 4.5.5.3 1 .2 1.4-.2l1.3-1.3c.6-.6 1.4-.8 2.2-.4l4.1 1.9c.8.4 1.1 1.2.8 2-.7 2.200-2.500 3.700-4.700 3.700C10.100 21.800 2.200 13.900 2.200 6.500c0-2.200 1.500-4 3.700-4.700.8-.3 1.600 0 2 .8Z"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.65"
+      strokeLinejoin="round"
+    />
+  </svg>
+);
+
+export const IosPlusIcon = (p) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...p}>
+    <path d="M12 1.2v21.6M1.2 12h21.6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+  </svg>
+);
+
+/** Sticker button inside the text field: a rounded square with a peeled corner. */
+export const IosStickerIcon = (p) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...p}>
+    <g fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinejoin="round">
+      <path d="M22.800 12.800V8.600a7.400 7.400 0 0 0-7.400-7.400H8.600a7.400 7.400 0 0 0-7.400 7.400v6.800a7.400 7.400 0 0 0 7.400 7.400h4.200c5.600-1 9-4.400 10-10Z" />
+      <path d="M12.900 22.600v-3.200a6.500 6.500 0 0 1 6.500-6.500h3.200" />
+    </g>
+  </svg>
+);
+
+export const IosCameraIcon = (p) => (
+  <svg viewBox="0 0 40 32" aria-hidden="true" focusable="false" {...p}>
+    <g fill="none" stroke="currentColor" strokeWidth="2.500" strokeLinejoin="round">
+      <path d="M5.500 6h5.200c.900 0 1.500-.300 2-1l1.700-2.500c.500-.800 1.200-1.200 2.100-1.200h7c.900 0 1.600.400 2.100 1.200L27.300 5c.500.700 1.100 1 2 1h5.200a4.200 4.200 0 0 1 4.200 4.200v16.300a4.200 4.200 0 0 1-4.200 4.200h-29a4.200 4.200 0 0 1-4.200-4.200V10.200A4.200 4.200 0 0 1 5.500 6Z" />
+      <circle cx="20" cy="17.600" r="7.600" />
+    </g>
+    <circle cx="32" cy="11.600" r="1.900" fill="currentColor" />
+  </svg>
+);
+
+/** Solid curved arrow of the iPhone forward button and "Diteruskan" label. */
+export const IosForwardIcon = ({ width, ...p }) => (
+  <svg viewBox="0 0 24 20" aria-hidden="true" focusable="false" {...p}>
+    <path
+      d="M13.600 1.300v4.300C6 6 1.700 10.400 1.200 18.200c0 .700.800 1 1.300.400 2.700-3.300 6-4.900 11.100-4.900v4.500c0 .900 1 1.300 1.700.700l7.500-8.200c.400-.500.400-1.100 0-1.600L15.300.600c-.700-.600-1.700-.200-1.700.7Z"
+      fill="currentColor"
+    />
+  </svg>
+);
+
+/** Bubble tail at the bottom corner (points right; mirrored for received). */
+export const IosTail = () => (
+  <svg className="iosTail" viewBox="0 0 22 28" aria-hidden="true" focusable="false">
+    <path d="M0 0h12C12 12 15 22.500 22 28 14 28.300 7 25.500 2 21Z" fill="currentColor" />
+  </svg>
+);

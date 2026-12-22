@@ -8,6 +8,7 @@ import {
   displayTime,
   forwardButton,
   forwardedLabel,
+  isIos,
   isDeleted,
   messageType,
   normalizeCall,
@@ -21,6 +22,8 @@ import {
   DeletedIcon,
   DownloadIcon,
   ForwardIcon,
+  IosForwardIcon,
+  IosTail,
   MicIcon,
   PauseIcon,
   PlayIcon,
@@ -48,20 +51,32 @@ const Meta = ({ time, ticks }) => (
   </span>
 );
 
+/** True while the phone is shown as an iPhone. */
+const useIos = () => isIos(useContext(AppContext).phone.preset);
+
+/** iPhone bubbles carry their tail at the bottom of the last one in a group. */
+const Tail = ({ show }) => (useIos() && show ? <IosTail /> : null);
+
 /** Italic "Diteruskan" line at the top of a forwarded bubble. */
-const ForwardedLabel = () => (
-  <span className="forwarded" data-forwarded="true">
-    <ForwardIcon className="forwardedIcon" width={2} />
-    <span>Diteruskan</span>
-  </span>
-);
+const ForwardedLabel = () => {
+  const Arrow = useIos() ? IosForwardIcon : ForwardIcon;
+  return (
+    <span className="forwarded" data-forwarded="true">
+      <Arrow className="forwardedIcon" width={2} />
+      <span>Diteruskan</span>
+    </span>
+  );
+};
 
 /** Round quick-forward button beside a photo (decorative, part of exports). */
-const ForwardButton = () => (
-  <span className="fwdButton" aria-hidden="true">
-    <ForwardIcon className="fwdButtonIcon" width={2.3} />
-  </span>
-);
+const ForwardButton = () => {
+  const Arrow = useIos() ? IosForwardIcon : ForwardIcon;
+  return (
+    <span className="fwdButton" aria-hidden="true">
+      <Arrow className="fwdButtonIcon" width={2.3} />
+    </span>
+  );
+};
 
 /* ---------- Hold (or right-click) to change the time ---------- */
 
@@ -130,7 +145,7 @@ const HOLD_HINT_FWD = "Hold or right-click for time, forwarded, delete and more 
 
 /* ---------- Call history card ---------- */
 
-const CallCard = ({ message, componentRef }) => {
+const CallCard = ({ message, first, last, componentRef }) => {
   const { openDialog } = useContext(AppContext);
   const press = useTimeEditor(message);
   const call = normalizeCall(message.call);
@@ -139,7 +154,7 @@ const CallCard = ({ message, componentRef }) => {
   const edit = () => openDialog({ kind: "call", editId: message.msgId });
   return (
     <div
-      className={`message callMsg first ${outgoing ? "mr" : "ml"} ${missed ? "missed" : ""}`}
+      className={`message callMsg ${first ? "first" : ""} ${last ? "last" : ""} ${outgoing ? "mr" : "ml"} ${missed ? "missed" : ""}`}
       ref={componentRef || undefined}
       data-type="call"
       data-media={call.media}
@@ -148,6 +163,7 @@ const CallCard = ({ message, componentRef }) => {
       title={`Click to edit the call. ${HOLD_HINT}.`}
       {...press}
     >
+      <Tail show={last} />
       <button
         type="button"
         className="callEdit"
@@ -173,7 +189,7 @@ const CallCard = ({ message, componentRef }) => {
 
 const BAR_COUNT = 36;
 
-const VoiceBubble = ({ message, left, first, componentRef, onFlip }) => {
+const VoiceBubble = ({ message, left, first, last, componentRef, onFlip }) => {
   const { contact, operation } = useContext(AppContext);
   const press = useTimeEditor(message);
   const duration = Math.max(1, message.voice?.durationSec || 1);
@@ -227,7 +243,7 @@ const VoiceBubble = ({ message, left, first, componentRef, onFlip }) => {
   return (
     <div
       onClick={onFlip}
-      className={`message voiceMsg ${left ? "ml" : "mr"} ${first ? "first" : ""} ${
+      className={`message voiceMsg ${left ? "ml" : "mr"} ${first ? "first" : ""} ${last ? "last" : ""} ${
         forwarded ? "voiceFwd" : ""
       } ${transcript ? "hasTranscript" : ""} ${pending ? "notDownloaded" : ""}`}
       title={`Double-click to switch sides. ${HOLD_HINT_FWD}.`}
@@ -237,6 +253,7 @@ const VoiceBubble = ({ message, left, first, componentRef, onFlip }) => {
       data-downloaded={pending ? "false" : undefined}
       {...press}
     >
+      <Tail show={last} />
       {forwarded && <ForwardedLabel />}
       <div className="voiceRow">
         {!forwarded && (
@@ -300,17 +317,18 @@ const VoiceBubble = ({ message, left, first, componentRef, onFlip }) => {
 
 /* ---------- Deleted for everyone ---------- */
 
-const DeletedBubble = ({ message, left, first, componentRef }) => {
+const DeletedBubble = ({ message, left, first, last, componentRef }) => {
   const press = useTimeEditor(message);
   return (
     <div
-      className={`message deletedMsg ${left ? "ml" : "mr"} ${first ? "first" : ""}`}
+      className={`message deletedMsg ${left ? "ml" : "mr"} ${first ? "first" : ""} ${last ? "last" : ""}`}
       title={`Deleted for everyone. ${HOLD_HINT}, or restore it.`}
       ref={componentRef || undefined}
       data-type={messageType(message)}
       data-deleted="true"
       {...press}
     >
+      <Tail show={last} />
       <DeletedIcon className="deletedIcon" />
       <span className="deletedText">{deletedText(!left)}</span>
       <Meta time={message.time} />
@@ -320,7 +338,7 @@ const DeletedBubble = ({ message, left, first, componentRef }) => {
 
 /* ---------- Text and photo ---------- */
 
-const ChatMessage = ({ message, left, first, componentRef }) => {
+const ChatMessage = ({ message, left, first, last, componentRef }) => {
   const { setMessageList } = useContext(AppContext);
   const press = useTimeEditor(message);
   const { text, image, time, msgId } = message;
@@ -335,9 +353,19 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
     }
   };
 
-  if (type === "call") return <CallCard message={message} componentRef={componentRef} />;
+  if (type === "call") {
+    return <CallCard message={message} first={first} last={last} componentRef={componentRef} />;
+  }
   if (isDeleted(message)) {
-    return <DeletedBubble message={message} left={left} first={first} componentRef={componentRef} />;
+    return (
+      <DeletedBubble
+        message={message}
+        left={left}
+        first={first}
+        last={last}
+        componentRef={componentRef}
+      />
+    );
   }
   if (type === "voice") {
     return (
@@ -345,6 +373,7 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
         message={message}
         left={left}
         first={first}
+        last={last}
         componentRef={componentRef}
         onFlip={messageClick}
       />
@@ -365,7 +394,7 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
   return (
     <div
       onClick={messageClick}
-      className={`message ${left ? "ml" : "mr"} ${first ? "first" : ""} ${
+      className={`message ${left ? "ml" : "mr"} ${first ? "first" : ""} ${last ? "last" : ""} ${
         image ? "imageMsg" : ""
       } ${forwarded ? "isForwarded" : ""} ${image && text ? "hasCaption" : ""}`}
       // Media fill the bubble edge to edge; tall photos get narrower, like
@@ -378,6 +407,8 @@ const ChatMessage = ({ message, left, first, componentRef }) => {
       data-forwarded={forwarded ? "true" : undefined}
       {...press}
     >
+      {/* Photos without a caption are frameless and have no tail. */}
+      <Tail show={last && !(image && !text)} />
       {fwdButton && <ForwardButton />}
       {forwarded && <ForwardedLabel />}
       {image ? (

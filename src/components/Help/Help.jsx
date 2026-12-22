@@ -112,7 +112,7 @@ const ExtrasScene = () => (
         <span>🕒</span>Clock, signal &amp; battery<em>click to edit</em>
       </div>
       <div className="mi m4">
-        <span>📱</span>⋮ → Phone style<em>Pixel 8 Pro / Poco X7 5G</em>
+        <span>📱</span>⋮ → Phone style<em>Pixel, Poco or iPhone</em>
       </div>
     </div>
   </div>

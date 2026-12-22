@@ -1,16 +1,27 @@
 .chatScreen {
-  /* Doodle wallpaper blended onto WhatsApp's dark background. */
   background-color: var(--wa-bg);
-  background-image: linear-gradient(rgba(11, 20, 26, 0.45), rgba(11, 20, 26, 0.45)),
-    url("../../images/whatsappLight.jpg");
-  background-size: cover;
-  background-blend-mode: normal, screen;
+  isolation: isolate;
   position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   justify-content: end;
+}
+
+/* Doodle wallpaper blended onto WhatsApp's dark background. It is an <img>
+   because a CSS background came out about twice as large in exports. */
+.wallpaper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  pointer-events: none;
+  user-select: none;
 }
 
 .dropOverlay {

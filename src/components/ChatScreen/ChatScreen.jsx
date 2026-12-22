@@ -1,17 +1,37 @@
 import React, { useContext, useRef, useState } from "react";
 import "./index.css";
 import ChatMessage, { useLongPress } from "../ChatMessage/ChatMessage";
+import wallpaper from "../../images/whatsappLight.jpg";
 import RecordingPanel from "./RecordingPanel";
-import { EmojiIcon, AttachIcon, CameraIcon, MicIcon, SendIcon } from "../Icons";
+import {
+  EmojiIcon,
+  AttachIcon,
+  CameraIcon,
+  MicIcon,
+  SendIcon,
+  IosCameraIcon,
+  IosPlusIcon,
+  IosStickerIcon,
+} from "../Icons";
 import { AppContext } from "../../App";
 import { newId, nowTime, loadImageFile } from "../../utils";
-import { dateLabel, isGroupStart, isSelf, messageType, nextMessageTime } from "../../model";
+import {
+  dateLabel,
+  iosDateLabel,
+  isGroupStart,
+  isIos,
+  isIosGroupEnd,
+  isIosGroupStart,
+  isSelf,
+  messageType,
+  nextMessageTime,
+} from "../../model";
 
 /**
  * Date divider ("Hari ini", "Kemarin", …). Click, hold or right-click it to
  * pick another date or delete it.
  */
-const DateChip = ({ date, onClick, componentRef }) => {
+const DateChip = ({ date, ios, onClick, componentRef }) => {
   const press = useLongPress(onClick);
   return (
     <button
@@ -23,7 +43,7 @@ const DateChip = ({ date, onClick, componentRef }) => {
       title="Click, hold or right-click to change or delete the date"
       {...press}
     >
-      {dateLabel(date)}
+      {ios ? iosDateLabel(date) : dateLabel(date)}
     </button>
   );
 };
@@ -45,7 +65,10 @@ const ChatScreen = () => {
     recording,
     setRecording,
     chatDate,
+    phone,
   } = useContext(AppContext);
+
+  const ios = isIos(phone.preset);
 
   // New messages get the current time, but never one before the last message
   // of the day, so the chat always reads in order.
@@ -166,6 +189,7 @@ const ChatScreen = () => {
 
   return (
     <div className="chatScreen" {...dragHandlers}>
+      <img className="wallpaper" src={wallpaper} alt="" aria-hidden="true" draggable={false} />
       {dragging && (
         <div className="dropOverlay no-export">Drop image to send</div>
       )}
@@ -183,7 +207,7 @@ const ChatScreen = () => {
           <div className="emptyHint no-export">
             Type a message below and press <kbd>Enter</kbd>.
             <br />
-            Send images with the 📎 or camera icon, or paste / drop them here.
+            Send images with the {ios ? "+" : "📎"} or camera icon, or paste / drop them here.
             <br />
             The green mic simulates a voice note; the header icons add calls.
             <br />
@@ -196,6 +220,7 @@ const ChatScreen = () => {
         {messageList.length > 0 && chatDate && (
           <DateChip
             date={chatDate}
+            ios={ios}
             onClick={() => openDialog({ kind: "date", target: "top" })}
           />
         )}
@@ -204,6 +229,7 @@ const ChatScreen = () => {
             <DateChip
               key={message.msgId}
               date={message.date}
+              ios={ios}
               componentRef={index === messageList.length - 1 ? lastMessageRef : null}
               onClick={() => openDialog({ kind: "date", editId: message.msgId })}
             />
@@ -212,7 +238,8 @@ const ChatScreen = () => {
             key={message.msgId}
             message={message}
             left={!isSelf(message)}
-            first={isGroupStart(messageList, index)}
+            first={(ios ? isIosGroupStart : isGroupStart)(messageList, index)}
+            last={ios && isIosGroupEnd(messageList, index)}
             componentRef={index === messageList.length - 1 ? lastMessageRef : null}
           />
           )
@@ -243,27 +270,40 @@ const ChatScreen = () => {
           <span className="senderKnob" />
           <span className="senderLabel">{sendAsSelf ? "You" : "Them"}</span>
         </button>
+        {ios && (
+          <button
+            className="barBtn iosPlus"
+            onClick={() => fileInputRef.current.click()}
+            title="Send an image (text in the box becomes its caption)"
+            aria-label="Attach image"
+          >
+            <IosPlusIcon className="barIcon" />
+          </button>
+        )}
         <div className="chatInput">
-          <EmojiIcon className="barIcon emojiIcon" />
+          {!ios && <EmojiIcon className="barIcon emojiIcon" />}
           <textarea
             className="chatBox"
             rows={Math.min(5, chatInput.split("\n").length)}
             value={chatInput}
-            placeholder="Ketik pesan"
+            placeholder={ios ? "" : "Ketik pesan"}
             aria-label="Message"
             onChange={(e) => setChatInput(e.target.value)}
             onKeyDown={onKeyDown}
             onPaste={onPaste}
           />
-          <button
-            className="barBtn"
-            onClick={() => fileInputRef.current.click()}
-            title="Send an image (text in the box becomes its caption)"
-            aria-label="Attach image"
-          >
-            <AttachIcon className="barIcon attachIcon" />
-          </button>
-          {!chatInput && (
+          {ios && !chatInput && <IosStickerIcon className="barIcon stickerIcon" />}
+          {!ios && (
+            <button
+              className="barBtn"
+              onClick={() => fileInputRef.current.click()}
+              title="Send an image (text in the box becomes its caption)"
+              aria-label="Attach image"
+            >
+              <AttachIcon className="barIcon attachIcon" />
+            </button>
+          )}
+          {!ios && !chatInput && (
             <button
               className="barBtn"
               onClick={() => fileInputRef.current.click()}
@@ -274,6 +314,16 @@ const ChatScreen = () => {
             </button>
           )}
         </div>
+        {ios && !chatInput && (
+          <button
+            className="barBtn iosCamera"
+            onClick={() => fileInputRef.current.click()}
+            title="Send an image"
+            aria-label="Send photo"
+          >
+            <IosCameraIcon className="barIcon" />
+          </button>
+        )}
         <button
           className="sendBtn"
           onClick={onMainButton}
